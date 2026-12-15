@@ -1,0 +1,182 @@
+![Logo](admin/aquamedic-smartdrift.png)
+
+# ioBroker.aquamedic-smartdrift
+
+**Tests:** ![Test and Release](https://github.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/workflows/Test%20and%20Release/badge.svg)
+
+## Aqua Medic SmartDrift adapter for ioBroker
+
+Local control of an **Aqua Medic SmartDrift** aquarium current pump from ioBroker: directly in the home
+network, without cloud, app account or 0-10 V cable. The Aqua Medic app keeps working alongside.
+
+> Unofficial community project, not affiliated with, endorsed or supported by Aqua Medic. "Aqua Medic",
+> "SmartDrift" and "EcoDrift" are product names of the manufacturer and are used only to say which devices
+> this adapter talks to.
+
+**Status: in development, not yet tested on a real SmartDrift.** Everything is tested against the pump
+simulator included in this repository.
+
+## Supported devices
+
+| Device | Status |
+|---|---|
+| SmartDrift x.1 (e.g. 7.1) | target device, not tested on hardware yet |
+| EcoDrift x.3 | same product key and protocol; the protocol was confirmed on EcoDrift 4.3 and 8.3 (Wi-Fi module 04020B25) by [aquamedic-local](https://github.com/patrickk88/aquamedic-local) |
+
+SmartDrift x.1 and EcoDrift x.3 share the Gizwits product key `63632f4902094055ab3fd994c0d612fa`. For
+other product keys the adapter reads the pump but never writes.
+
+## How it works
+
+The Wi-Fi module of the pump runs Gizwits firmware and speaks a small LAN protocol, the same one the app
+uses at home: UDP 12414 to find pumps, TCP 12416 to control them. The adapter keeps one connection open,
+pings every 4 s and reconnects after 20 s without answer (waiting 5 to 60 s between attempts). The pump
+reports every change by itself, so there is no polling.
+
+Writes are sent one at a time; each waits for the status the pump reports afterwards. When the
+connection drops, pending writes are discarded, not sent later. If the pump sends a status block of
+another length than expected, nothing is written and the raw data goes to the log.
+
+## Configuration
+
+One instance per pump.
+
+- **IP address of the pump**: pumps found in the network are offered; any address can be typed. A fixed
+  address in the router is recommended.
+- **Passcode**: press *Fetch passcode and test connection*; the passcode comes from the pump itself. If
+  the pump refuses ("not in binding mode"), power-cycle it or press its Wi-Fi button briefly and try again
+  within a few minutes. Once stored, the passcode stays valid. If the pump hands out a new passcode later,
+  the adapter stores it (the instance restarts once).
+- **Programs**: flow and duration of the feed program (default 30 % for 10 min) and the rinse program
+  (default 75 % for 15 min).
+- **TCP port** (expert mode): 12416; change only for tests with the simulator.
+
+Every device in the same network can control the pump. A separate IoT Wi-Fi that ioBroker can reach is a
+good idea.
+
+## States
+
+| State | Type | Meaning |
+|---|---|---|
+| `info.connection` | boolean | connected to the pump |
+| `info.module`, `info.firmware`, `info.productKey` | string | Wi-Fi module |
+| `info.lastStatus` | time | last status from the pump |
+| `control.power` | boolean | pump on/off |
+| `control.mode` | number | 0 classic, 1 sine, 2 random, 3 constant |
+| `control.waveForm` | number | 0 pulse, 1 cross-flow |
+| `control.flow` | % | flow; the pump raises values below 30 % |
+| `control.frequency` | % | frequency of the wave |
+| `control.feed` | boolean | the pump's own feed pause; **it stops the pump completely** |
+| `control.feedTime` | min | duration of the pump's own feed pause, 1-60 |
+| `control.timer` | boolean | the pump runs its own 48-slot schedule |
+| `control.linkage` | number | 0 independent, 1 master, 2 slave |
+| `schedule.*` | read only | what the pump's schedule does now; `schedule.slots` as JSON |
+| `faults.overcurrent`, `faults.overvoltage`, `faults.overtemperature`, `faults.undervoltage`, `faults.lockedRotor`, `faults.dryRun`, `faults.moduleLink` | boolean | fault flags of the pump |
+| `faults.any`, `faults.list` | boolean, text | any fault, and which |
+| `programs.feed`, `programs.rinse` | boolean | start (true) or end early (false) a program |
+| `programs.active`, `programs.endsAt` | text, time | running program and its end |
+| `programs.saved` | JSON | values that come back after the program |
+
+Write `control.*` with `ack: false`; the adapter sets `ack: true` with the value the pump reports.
+
+### Programs
+
+A program switches off the pump's schedule and its feed pause, switches the pump on and runs it constant
+at the configured flow. When the time is over (or the program state is set to false), the values from
+before come back one by one: wave mode, flow and frequency, power, schedule. Restoring is needed because
+the pump does not bring back the manual flow by itself when its schedule is switched off.
+
+The values from before are stored in `programs.saved` before anything is changed, so they also come back
+after a restart of the adapter or a lost connection. Starting the other program while one runs keeps the
+values from before the first one. Changes made by hand during a program are overwritten when it ends.
+
+## Known behaviour of the pump
+
+Found on EcoDrift pumps by aquamedic-local:
+
+- A write that changes only the flow is ignored; the adapter always sends the frequency along.
+- The minimum flow is 30 %; the pump raises lower values. The adapter logs a warning when the pump reports
+  another value than written.
+- Switching the schedule off does not bring back the earlier manual flow.
+- The built-in feed pause stops the pump completely.
+
+## Development
+
+```sh
+npm install
+npm run check && npm run lint && npm test && npm run test:integration
+```
+
+| File | Content |
+|---|---|
+| `lib/protocol.js` | framing, requests and replies, status decoding, write encoding |
+| `lib/client.js` | `PumpClient` (connection, ping watchdog, reconnect, write queue), `probe()`, `discover()` |
+| `lib/programs.js` | feed and rinse programs with stored values |
+| `lib/objects.js` | objects and state values |
+| `lib/simulator.js` | `PumpSimulator`: a fake pump with the known behaviour of the real one |
+
+### Pump simulator
+
+```sh
+npm run simulator -- --port 12416 --udp-port 12414 --minute-ms 1000
+```
+
+Passcode `SIMULATOR1`. Commands on stdin: `status`, `set Flow 50`, `fault dryRun on`, `binding off`,
+`drop`, `freeze`, `thaw`, `writes`, `help`, `quit`. Point an instance at the computer running the simulator
+to try the adapter without a pump.
+
+### Read-only check of a real pump
+
+```sh
+npm run probe                                # search the network
+npm run probe -- 192.168.1.50                # log in, show module info and status
+npm run probe -- 192.168.1.50 <passcode> --watch   # stay connected, show every change
+```
+
+It writes nothing to the pump.
+
+## Use at your own risk
+
+This software controls a pump that keeps a tank alive. A bug, a wrong script or a lost network connection
+can stop the flow. Watch the tank after installing or updating, keep the pump's own settings sensible, and
+do not let scripts switch the pump off without a limit you have checked.
+
+## Changelog
+
+<!--
+    Placeholder for the next version (at the beginning of the line):
+    ### **WORK IN PROGRESS**
+-->
+
+### **WORK IN PROGRESS**
+
+- (ThorstenBoettler) Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator
+- (ThorstenBoettler) Adapter with control, schedule, fault and program states, discovery and passcode fetching in the settings
+- (ThorstenBoettler) Feed and rinse programs that bring back the values from before, also after a restart
+
+## License
+
+MIT License
+
+Copyright (c) 2026 ThorstenBoettler
+
+Parts are ported from [aquamedic-local](https://github.com/patrickk88/aquamedic-local)
+(MIT License, Copyright (c) 2026 patrickk88); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

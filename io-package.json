@@ -1,0 +1,136 @@
+{
+    "common": {
+        "name": "aquamedic-smartdrift",
+        "version": "0.0.1",
+        "news": {
+            "0.0.1": {
+                "en": "initial release",
+                "de": "Erstveröffentlichung",
+                "ru": "Начальная версия",
+                "pt": "lançamento inicial",
+                "nl": "Eerste uitgave",
+                "fr": "Première version",
+                "it": "Versione iniziale",
+                "es": "Versión inicial",
+                "pl": "Pierwsze wydanie",
+                "uk": "Початкова версія",
+                "zh-cn": "首次出版"
+            }
+        },
+        "titleLang": {
+            "en": "Aqua Medic SmartDrift",
+            "de": "Aqua Medic SmartDrift",
+            "ru": "Aqua Medic SmartDrift",
+            "pt": "Aqua Medic SmartDrift",
+            "nl": "Aqua Medic SmartDrift",
+            "fr": "Aqua Medic SmartDrift",
+            "it": "Aqua Medic SmartDrift",
+            "es": "Aqua Medic SmartDrift",
+            "pl": "Aqua Medic SmartDrift",
+            "uk": "Aqua Medic SmartDrift",
+            "zh-cn": "Aqua Medic SmartDrift"
+        },
+        "desc": {
+            "en": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+            "de": "Lokale Steuerung von Aqua Medic SmartDrift Pumpen im Heimnetz, ohne Cloud",
+            "ru": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+            "pt": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+            "nl": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+            "fr": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+            "it": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+            "es": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+            "pl": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+            "uk": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+            "zh-cn": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud"
+        },
+        "authors": [
+            "ThorstenBoettler <57589233+ThorstenBoettler@users.noreply.github.com>"
+        ],
+        "keywords": [
+            "aqua medic",
+            "smartdrift",
+            "ecodrift",
+            "aquarium",
+            "pump"
+        ],
+        "licenseInformation": {
+            "type": "free",
+            "license": "MIT"
+        },
+        "platform": "Javascript/Node.js",
+        "icon": "aquamedic-smartdrift.png",
+        "enabled": true,
+        "extIcon": "https://raw.githubusercontent.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/main/admin/aquamedic-smartdrift.png",
+        "readme": "https://github.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/blob/main/README.md",
+        "loglevel": "info",
+        "tier": 3,
+        "mode": "daemon",
+        "type": "household",
+        "compact": true,
+        "connectionType": "local",
+        "dataSource": "push",
+        "adminUI": {
+            "config": "json"
+        },
+        "dependencies": [
+            {
+                "js-controller": ">=6.0.11"
+            }
+        ],
+        "globalDependencies": [
+            {
+                "admin": ">=7.6.20"
+            }
+        ],
+        "messagebox": true,
+        "supportedMessages": {
+            "help": true,
+            "custom": true
+        }
+    },
+    "native": {
+        "host": "",
+        "port": 12416,
+        "passcode": "",
+        "feedFlow": 30,
+        "feedMinutes": 10,
+        "rinseFlow": 75,
+        "rinseMinutes": 15
+    },
+    "encryptedNative": [
+        "passcode"
+    ],
+    "protectedNative": [
+        "passcode"
+    ],
+    "objects": [],
+    "instanceObjects": [
+        {
+            "_id": "info",
+            "type": "channel",
+            "common": {
+                "name": {
+                    "en": "Information",
+                    "de": "Informationen"
+                }
+            },
+            "native": {}
+        },
+        {
+            "_id": "info.connection",
+            "type": "state",
+            "common": {
+                "role": "indicator.connected",
+                "name": {
+                    "en": "Connected to the pump",
+                    "de": "Mit der Pumpe verbunden"
+                },
+                "type": "boolean",
+                "read": true,
+                "write": false,
+                "def": false
+            },
+            "native": {}
+        }
+    ]
+}
