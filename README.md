@@ -125,6 +125,16 @@ Passcode `SIMULATOR1`. Commands on stdin: `status`, `set Flow 50`, `fault dryRun
 `drop`, `freeze`, `thaw`, `writes`, `help`, `quit`. Point an instance at the computer running the simulator
 to try the adapter without a pump.
 
+### Read-only check of a real pump
+
+```sh
+npm run probe                                # search the network
+npm run probe -- 192.168.1.50                # log in, show module info and status
+npm run probe -- 192.168.1.50 <passcode> --watch   # stay connected, show every change
+```
+
+It writes nothing to the pump.
+
 ## Use at your own risk
 
 This software controls a pump that keeps a tank alive. A bug, a wrong script or a lost network connection

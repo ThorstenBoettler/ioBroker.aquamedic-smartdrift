@@ -21,6 +21,7 @@ Read this file completely before you change anything. ioBroker changes faster th
 | `lib/objects.js` | Object definitions and state values from a pump status |
 | `lib/help.js` | Answer of the `help` message |
 | `lib/simulator.js`, `bin/simulator.js` | Pump simulator for unit, integration and manual tests (no real pump needed) |
+| `bin/probe.js` | Read-only check of a real pump (`npm run probe -- <ip> [passcode] [--watch]`), writes nothing |
 | `admin/jsonConfig.json` | Settings UI (jsonConfig), texts in `admin/i18n/<lang>.json` |
 | `test/` | Package tests and integration tests |
 | `.github/workflows/test-and-release.yml` | CI: checks, tests on all supported Node.js versions and OSes, release to npm |
