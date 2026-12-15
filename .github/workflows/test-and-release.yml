@@ -43,7 +43,9 @@ jobs:
     strategy:
       matrix:
         node-version: [22.x, 24.x, 26.x]
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # macOS on Intel: jobs on the arm64 runners (macos-latest) were not
+        # started for hours because GitHub had no free runner for them
+        os: [ubuntu-latest, windows-latest, macos-26-intel]
 
     steps:
       - uses: ioBroker/testing-action-adapter@v1
