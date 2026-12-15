@@ -1,0 +1,56 @@
+{
+    "cli": true,
+    "target": "directory",
+    "adapterName": "aquamedic_smartdrift",
+    "title": "Aqua Medic SmartDrift",
+    "description": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+    "keywords": [
+        "aqua medic",
+        "smartdrift",
+        "ecodrift",
+        "aquarium",
+        "pump"
+    ],
+    "contributors": [],
+    "expert": "yes",
+    "features": [
+        "adapter"
+    ],
+    "adminFeatures": [],
+    "type": "household",
+    "startMode": "daemon",
+    "connectionType": "local",
+    "dataSource": "push",
+    "connectionIndicator": "yes",
+    "language": "JavaScript",
+    "nodeVersion": "22",
+    "adminUi": "json",
+    "tools": [
+        "ESLint",
+        "type checking"
+    ],
+    "eslintConfig": "official",
+    "i18n": "JSON",
+    "releaseScript": "yes",
+    "devServer": "no",
+    "indentation": "Space (4)",
+    "quotes": "single",
+    "authorName": "ThorstenBoettler",
+    "authorGithub": "ThorstenBoettler",
+    "authorEmail": "57589233+ThorstenBoettler@users.noreply.github.com",
+    "gitRemoteProtocol": "HTTPS",
+    "gitCommit": "no",
+    "defaultBranch": "main",
+    "license": "MIT License",
+    "dependabot": "yes",
+    "adapterSettings": [
+        {
+            "key": "host",
+            "inputType": "text",
+            "defaultValue": "",
+            "label": "IP address"
+        }
+    ],
+    "replay": "/home/user/ref/replay.json",
+    "creatorVersion": "4.1.2"
+}

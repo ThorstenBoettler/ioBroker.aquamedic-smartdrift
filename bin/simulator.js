@@ -132,7 +132,9 @@ async function main() {
                     break;
                 case 'writes':
                     for (const w of sim.writes) {
-                        console.log(`${w.applied ? 'applied' : 'IGNORED'} flags=${w.flags} ${JSON.stringify(Object.keys(w.changes))}`);
+                        console.log(
+                            `${w.applied ? 'applied' : 'IGNORED'} flags=${w.flags} ${JSON.stringify(Object.keys(w.changes))}`,
+                        );
                     }
                     break;
                 case 'quit':

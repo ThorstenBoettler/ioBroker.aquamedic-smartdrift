@@ -1,0 +1,126 @@
+const path = require('path');
+const { tests } = require('@iobroker/testing');
+const { PumpSimulator } = require('../lib/simulator');
+
+const NS = 'aquamedic_smartdrift.0';
+
+/**
+ * Poll a state until `pred` is true.
+ *
+ * @param {any} harness test harness
+ * @param {string} id state id without namespace
+ * @param {(state: any) => boolean} pred condition
+ * @param {number} [ms] timeout
+ */
+async function waitForState(harness, id, pred, ms = 15000) {
+    const t0 = Date.now();
+    let last;
+    while (Date.now() - t0 < ms) {
+        last = await harness.states.getStateAsync(`${NS}.${id}`);
+        if (last && pred(last)) {
+            return last;
+        }
+        await new Promise(r => setTimeout(r, 100));
+    }
+    throw new Error(`${id} did not reach the expected value, last: ${JSON.stringify(last)}`);
+}
+
+// Run integration tests - See https://github.com/ioBroker/testing for a detailed explanation and further options
+tests.integration(path.join(__dirname, '..'), {
+    defineAdditionalTests({ suite }) {
+        suite('Against the pump simulator', getHarness => {
+            /** @type {any} */
+            let harness;
+            /** @type {PumpSimulator} */
+            let sim;
+
+            before(async function () {
+                this.timeout(60000);
+                harness = getHarness();
+                sim = new PumpSimulator({ host: '127.0.0.1', tcpPort: 0, udpPort: null, minuteMs: 300 });
+                const { tcpPort } = await sim.start();
+                await harness.changeAdapterConfig('aquamedic_smartdrift', {
+                    native: { host: '127.0.0.1', port: tcpPort, passcode: 'SIMULATOR1', feedMinutes: 2 },
+                });
+                await harness.startAdapterAndWait(true);
+            });
+
+            after(async () => {
+                await sim.stop();
+            });
+
+            it('connects and shows the status of the pump', async function () {
+                this.timeout(30000);
+                await waitForState(harness, 'info.connection', s => s.val === true);
+                await waitForState(harness, 'control.flow', s => s.val === 61 && s.ack === true);
+                const mode = await waitForState(harness, 'control.mode', s => s.ack === true);
+                if (mode.val !== 2) {
+                    throw new Error(`mode ${mode.val}`);
+                }
+                await waitForState(harness, 'info.firmware', s => s.val === '04020B25');
+                await waitForState(harness, 'faults.any', s => s.val === false);
+            });
+
+            it('writes a value and confirms it with ack', async function () {
+                this.timeout(30000);
+                await harness.states.setStateAsync(`${NS}.control.flow`, { val: 50, ack: false });
+                await waitForState(harness, 'control.flow', s => s.val === 50 && s.ack === true);
+                if (sim.status.flow !== 50 || sim.status.frequency !== 100) {
+                    throw new Error(`simulator has flow ${sim.status.flow}, frequency ${sim.status.frequency}`);
+                }
+            });
+
+            it('shows a value changed on the pump', async function () {
+                this.timeout(30000);
+                sim.set({ Mode: 1 });
+                await waitForState(harness, 'control.mode', s => s.val === 1 && s.ack === true);
+                sim.setFault('lockedRotor', true);
+                await waitForState(harness, 'faults.lockedRotor', s => s.val === true);
+                await waitForState(harness, 'faults.any', s => s.val === true);
+                sim.setFault('lockedRotor', false);
+                await waitForState(harness, 'faults.any', s => s.val === false);
+            });
+
+            it('runs the feed program and brings back the values', async function () {
+                this.timeout(30000);
+                await harness.states.setStateAsync(`${NS}.programs.feed`, { val: true, ack: false });
+                await waitForState(harness, 'programs.active', s => s.val === 'feed');
+                await waitForState(harness, 'control.mode', s => s.val === 3 && s.ack === true);
+                await waitForState(harness, 'control.flow', s => s.val === 30 && s.ack === true);
+                const saved = await waitForState(harness, 'programs.saved', s => !!s.val);
+                if (JSON.parse(saved.val).saved.flow !== 50) {
+                    throw new Error(`saved ${saved.val}`);
+                }
+                // 2 program minutes of 300 ms in the simulator, but the adapter counts real minutes: stop it
+                await harness.states.setStateAsync(`${NS}.programs.feed`, { val: false, ack: false });
+                await waitForState(harness, 'programs.active', s => s.val === '');
+                await waitForState(harness, 'control.mode', s => s.val === 1 && s.ack === true);
+                await waitForState(harness, 'control.flow', s => s.val === 50 && s.ack === true);
+                await waitForState(harness, 'programs.saved', s => s.val === '');
+            });
+
+            it('answers help and probe', async function () {
+                this.timeout(30000);
+                await harness.enableSendTo();
+                const help = await new Promise(resolve => harness.sendTo(NS, 'help', {}, resolve));
+                if (!help || !String(help.help).includes('aquamedic_smartdrift')) {
+                    throw new Error(`help: ${JSON.stringify(help)}`);
+                }
+                const port = (await harness.getAdapterConfig()).native.port;
+                const res = await new Promise(resolve =>
+                    harness.sendTo(NS, 'probe', { host: '127.0.0.1', port: String(port), passcode: '' }, resolve),
+                );
+                if (!res || !res.native || res.native.passcode !== 'SIMULATOR1') {
+                    throw new Error(`probe: ${JSON.stringify(res)}`);
+                }
+            });
+
+            it('marks the connection as lost when the pump disappears', async function () {
+                this.timeout(30000);
+                sim.dropConnections();
+                await sim.stop();
+                await waitForState(harness, 'info.connection', s => s.val === false);
+            });
+        });
+    },
+});

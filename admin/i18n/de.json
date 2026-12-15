@@ -1,0 +1,19 @@
+{
+    "Connection": "Verbindung",
+    "connection_intro": "Der Adapter spricht direkt im Heimnetz mit dem WLAN-Modul der Pumpe (UDP 12414, TCP 12416), ohne Cloud und ohne App-Konto. Die Aqua-Medic-App funktioniert weiterhin.",
+    "IP address of the pump": "IP-Adresse der Pumpe",
+    "host_help": "Im Netz gefundene Pumpen werden vorgeschlagen. Eine feste Adresse im Router ist empfehlenswert.",
+    "TCP port": "TCP-Port",
+    "port_help": "12416 für eine echte Pumpe. Nur für Tests mit dem Simulator ändern.",
+    "Passcode": "Passcode",
+    "passcode_help": "Wird von der Pumpe geholt. Verweigert sie ihn: Pumpe kurz stromlos machen oder die WLAN-Taste kurz drücken.",
+    "Fetch passcode and test connection": "Passcode holen und Verbindung testen",
+    "security_hint": "Jedes Gerät im selben Netz kann die Pumpe steuern. Am besten ein eigenes IoT-WLAN nutzen, das ioBroker erreicht.",
+    "Programs": "Programme",
+    "programs_intro": "Ein Programm lässt die Pumpe für die eingestellte Zeit konstant mit der eingestellten Leistung laufen, danach kommen die vorherigen Werte zurück, auch nach einem Neustart. Gestartet wird es über programs.feed oder programs.rinse.",
+    "Feed program": "Futterprogramm",
+    "Rinse program": "Spülprogramm",
+    "Flow": "Leistung",
+    "min_flow_help": "Werte unter 30 % hebt die Pumpe an.",
+    "Duration": "Dauer"
+}

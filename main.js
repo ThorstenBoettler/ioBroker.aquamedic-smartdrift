@@ -1,0 +1,364 @@
+'use strict';
+
+/*
+ * Created with @iobroker/create-adapter v4.1.2
+ *
+ * Local control of one Aqua Medic SmartDrift pump per instance (Gizwits LAN protocol, no cloud).
+ */
+
+const utils = require('@iobroker/adapter-core');
+const pr = require('./lib/protocol');
+const { PumpClient, probe, discover } = require('./lib/client');
+const { ProgramRunner, PROGRAM_NAMES } = require('./lib/programs');
+const { OBJECTS, CONTROL_KEYS, statesFromStatus } = require('./lib/objects');
+const { COMMANDS, HELP } = require('./lib/help');
+
+/**
+ * @param {unknown} value config value
+ * @param {number} def default
+ * @param {number} min lowest allowed
+ * @param {number} max highest allowed
+ */
+function bounded(value, def, min, max) {
+    const n = Math.round(Number(value));
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
+}
+
+class AquamedicSmartdrift extends utils.Adapter {
+    /**
+     * @param {Partial<utils.AdapterOptions>} [options] - Adapter options
+     */
+    constructor(options) {
+        super({
+            ...options,
+            name: 'aquamedic_smartdrift',
+        });
+        /** @type {PumpClient | null} */
+        this.client = null;
+        /** @type {ProgramRunner | null} */
+        this.programs = null;
+        this.on('ready', this.onReady.bind(this));
+        this.on('stateChange', this.onStateChange.bind(this));
+        this.on('message', this.onMessage.bind(this));
+        this.on('unload', this.onUnload.bind(this));
+    }
+
+    /**
+     * Is called when databases are connected and adapter received configuration.
+     */
+    async onReady() {
+        await this.setState('info.connection', false, true);
+        await this.createObjects();
+
+        const host = String(this.config.host || '').trim();
+        if (!host) {
+            this.log.warn(
+                'No IP address of the pump configured: search for the pump or enter its IP address in the instance settings',
+            );
+            return;
+        }
+        const port = bounded(this.config.port, pr.TCP_PORT, 1, 65535);
+
+        const client = new PumpClient({ host, port, passcode: this.config.passcode || '', log: this.log });
+        this.client = client;
+        client.on('connection', connected => this.onConnection(connected));
+        client.on('info', info => void this.onInfo(info));
+        client.on('passcode', passcode => void this.storePasscode(passcode));
+        client.on('status', status => void this.onStatus(status));
+
+        const programs = new ProgramRunner({
+            client,
+            log: this.log,
+            settings: {
+                feed: {
+                    flow: bounded(this.config.feedFlow, 30, 0, 100),
+                    minutes: bounded(this.config.feedMinutes, 10, 1, 240),
+                },
+                rinse: {
+                    flow: bounded(this.config.rinseFlow, 75, 0, 100),
+                    minutes: bounded(this.config.rinseMinutes, 15, 1, 240),
+                },
+            },
+            store: {
+                load: async () => {
+                    const st = await this.getStateAsync('programs.saved');
+                    if (!st || typeof st.val !== 'string' || !st.val) {
+                        return null;
+                    }
+                    try {
+                        return JSON.parse(st.val);
+                    } catch {
+                        return st.val;
+                    }
+                },
+                save: async rec => {
+                    await this.setState('programs.saved', rec ? JSON.stringify(rec) : '', true);
+                },
+            },
+            timers: {
+                setTimeout: (cb, ms) => this.setTimeout(cb, ms),
+                clearTimeout: handle => this.clearTimeout(/** @type {ioBroker.Timeout} */ (handle)),
+            },
+        });
+        this.programs = programs;
+        programs.on('change', rec => void this.onProgramChange(rec));
+        await programs.resume();
+        if (!programs.active) {
+            await this.onProgramChange(null);
+        }
+
+        this.subscribeStates('control.*');
+        this.subscribeStates('programs.feed');
+        this.subscribeStates('programs.rinse');
+        client.start();
+    }
+
+    /** Create the objects of the pump; existing objects are left as the user configured them. */
+    async createObjects() {
+        for (const obj of OBJECTS) {
+            const { _id, ...rest } = obj;
+            await this.setObjectNotExistsAsync(_id, /** @type {ioBroker.SettableObject} */ (rest));
+        }
+    }
+
+    /**
+     * @param {boolean} connected connection state of the pump
+     */
+    onConnection(connected) {
+        void this.setState('info.connection', connected, true);
+        if (!connected) {
+            this.log.debug('pump disconnected');
+        }
+    }
+
+    /**
+     * @param {{module: string, firmware: string, productKey: string}} info module info
+     */
+    async onInfo(info) {
+        await this.setStateChangedAsync('info.module', info.module, true);
+        await this.setStateChangedAsync('info.firmware', info.firmware, true);
+        await this.setStateChangedAsync('info.productKey', info.productKey, true);
+    }
+
+    /**
+     * The pump handed out a passcode that differs from the stored one: store it (restarts the instance).
+     *
+     * @param {string} passcode new passcode
+     */
+    async storePasscode(passcode) {
+        if (passcode === this.config.passcode) {
+            return;
+        }
+        this.log.info('Storing the passcode of the pump in the instance settings, the instance restarts');
+        await this.updateConfig({ passcode });
+    }
+
+    /**
+     * @param {import('./lib/protocol').PumpStatus} status decoded status
+     */
+    async onStatus(status) {
+        try {
+            for (const [id, val] of Object.entries(statesFromStatus(status))) {
+                await this.setStateChangedAsync(id, val, true);
+            }
+            await this.setState('info.lastStatus', Date.now(), true);
+        } catch (err) {
+            this.log.warn(`Could not update the states: ${err.message}`);
+        }
+    }
+
+    /**
+     * @param {import('./lib/programs').ProgramRecord | null} rec running program
+     */
+    async onProgramChange(rec) {
+        try {
+            await this.setStateChangedAsync('programs.active', rec ? rec.program : '', true);
+            await this.setStateChangedAsync('programs.endsAt', rec ? rec.endsAt : 0, true);
+            for (const name of PROGRAM_NAMES) {
+                await this.setStateChangedAsync(`programs.${name}`, !!rec && rec.program === name, true);
+            }
+        } catch (err) {
+            this.log.warn(`Could not update the program states: ${err.message}`);
+        }
+    }
+
+    /**
+     * Is called if a subscribed state changes
+     *
+     * @param {string} id - State ID
+     * @param {ioBroker.State | null | undefined} state - State object
+     */
+    async onStateChange(id, state) {
+        if (!state || state.ack) {
+            return;
+        }
+        const local = id.slice(this.namespace.length + 1);
+        const [group, key] = local.split('.');
+        try {
+            if (group === 'control' && CONTROL_KEYS.includes(key)) {
+                await this.writeControl(key, state.val);
+            } else if (group === 'programs' && PROGRAM_NAMES.includes(key)) {
+                await this.switchProgram(key, !!state.val);
+            }
+        } catch (err) {
+            this.log.warn(`${local}: ${err.message}`);
+        }
+    }
+
+    /**
+     * A user command on control.<key>: send it, then confirm the value the pump reports.
+     *
+     * @param {string} key protocol key
+     * @param {ioBroker.StateValue} value requested value
+     */
+    async writeControl(key, value) {
+        const client = this.client;
+        if (!client) {
+            throw new Error('no pump configured');
+        }
+        try {
+            const res = await client.write({ [key]: value });
+            if (!res.confirmed) {
+                this.log.warn(
+                    `control.${key}: the pump reports ${res.differences.map(d => `${d.key}=${String(d.got)}`).join(', ')} instead of the value written`,
+                );
+            }
+            const now = statesFromStatus(res.status);
+            await this.setState(`control.${key}`, now[`control.${key}`], true);
+        } catch (err) {
+            // show the value the pump really has again
+            if (client.status) {
+                await this.setState(`control.${key}`, statesFromStatus(client.status)[`control.${key}`], true);
+            }
+            throw err;
+        }
+    }
+
+    /**
+     * @param {string} name program
+     * @param {boolean} on start or stop
+     */
+    async switchProgram(name, on) {
+        const programs = this.programs;
+        if (!programs) {
+            throw new Error('no pump configured');
+        }
+        try {
+            if (on) {
+                await programs.start(name);
+            } else if (programs.active && programs.active.program === name) {
+                await programs.stop();
+            }
+        } finally {
+            await this.setState(`programs.${name}`, !!programs.active && programs.active.program === name, true);
+        }
+    }
+
+    /**
+     * Messages from the settings page and from scripts.
+     *
+     * @param {ioBroker.Message} obj message
+     */
+    async onMessage(obj) {
+        if (typeof obj !== 'object' || !obj.command) {
+            return;
+        }
+        const respond = (/** @type {unknown} */ answer) => {
+            if (obj.callback) {
+                this.sendTo(obj.from, obj.command, /** @type {Record<string, unknown>} */ (answer), obj.callback);
+            }
+        };
+        const msg = /** @type {Record<string, unknown>} */ (
+            obj.message && typeof obj.message === 'object' ? obj.message : {}
+        );
+        try {
+            switch (obj.command) {
+                case 'help':
+                    respond({ help: HELP, commands: COMMANDS });
+                    break;
+                case 'discover': {
+                    const found = await discover({ timeout: 3000 });
+                    respond(
+                        found.map(d => ({
+                            value: d.host,
+                            label: `${d.host} (${d.productKey === pr.PRODUCT_KEY ? pr.MODEL_NAME : 'unknown product'}, ${d.mac})`,
+                            noTranslation: true,
+                        })),
+                    );
+                    break;
+                }
+                case 'probe': {
+                    const host = String(msg.host || '').trim();
+                    if (!host) {
+                        respond({ error: 'Enter the IP address of the pump first' });
+                        break;
+                    }
+                    try {
+                        const res = await probe(host, {
+                            port: bounded(msg.port, pr.TCP_PORT, 1, 65535),
+                            passcode: typeof msg.passcode === 'string' ? msg.passcode : '',
+                            timeout: 8000,
+                        });
+                        const status = res.status
+                            ? `pump ${res.status.power ? 'on' : 'off'}, ${pr.WAVE_MODES[res.status.mode]}, flow ${res.status.flow} %`
+                            : `no readable status (${res.statusLength ?? 'none'} bytes)`;
+                        const known =
+                            res.productKey === pr.PRODUCT_KEY
+                                ? ''
+                                : ` Unknown product ${res.productKey}: nothing will be written.`;
+                        respond({
+                            native: { passcode: res.passcode },
+                            result: `Connected: module ${res.module}, firmware ${res.firmware}, ${status}. ${res.offered ? 'Passcode fetched from the pump' : 'Stored passcode accepted'}, save the settings.${known}`,
+                        });
+                    } catch (err) {
+                        const hint =
+                            err.code === 'NEEDS_BINDING'
+                                ? 'The pump does not hand out its passcode: power-cycle it or press its Wi-Fi button briefly, then try again within a few minutes.'
+                                : err.code === 'LOGIN_REFUSED'
+                                  ? 'The pump refused the passcode: empty the passcode field, power-cycle the pump or press its Wi-Fi button, then try again.'
+                                  : `No connection to ${host}: ${err.message}`;
+                        respond({ error: hint });
+                    }
+                    break;
+                }
+                default:
+                    respond({ error: `Unknown command: ${obj.command}` });
+            }
+        } catch (err) {
+            respond({ error: err.message });
+        }
+    }
+
+    /**
+     * Is called when adapter shuts down - callback has to be called under any circumstances!
+     *
+     * @param {() => void} callback - Callback function
+     */
+    onUnload(callback) {
+        try {
+            if (this.programs) {
+                this.programs.dispose();
+            }
+            if (this.client) {
+                this.client.removeAllListeners();
+                this.client.stop();
+            }
+            void this.setState('info.connection', false, true);
+        } catch (error) {
+            this.log.error(`Error during unloading: ${error.message}`);
+        } finally {
+            callback();
+        }
+    }
+}
+
+if (require.main !== module) {
+    // Export the constructor in compact mode
+    /**
+     * @param {Partial<utils.AdapterOptions>} [options] - Adapter options
+     */
+    module.exports = options => new AquamedicSmartdrift(options);
+} else {
+    // otherwise start the instance directly
+    new AquamedicSmartdrift();
+}

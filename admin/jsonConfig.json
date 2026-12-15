@@ -1,0 +1,165 @@
+{
+    "i18n": true,
+    "type": "tabs",
+    "items": {
+        "_connection": {
+            "type": "panel",
+            "label": "Connection",
+            "items": {
+                "_intro": {
+                    "type": "staticText",
+                    "text": "connection_intro",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "host": {
+                    "type": "autocompleteSendTo",
+                    "command": "discover",
+                    "freeSolo": true,
+                    "maxLength": 64,
+                    "label": "IP address of the pump",
+                    "help": "host_help",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "port": {
+                    "type": "number",
+                    "label": "TCP port",
+                    "help": "port_help",
+                    "min": 1,
+                    "max": 65535,
+                    "expertMode": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 3,
+                    "lg": 2,
+                    "xl": 2
+                },
+                "passcode": {
+                    "type": "password",
+                    "label": "Passcode",
+                    "help": "passcode_help",
+                    "visible": true,
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_probe": {
+                    "type": "sendTo",
+                    "command": "probe",
+                    "label": "Fetch passcode and test connection",
+                    "jsonData": "{\"host\": \"${data.host}\", \"port\": \"${data.port}\", \"passcode\": \"${data.passcode}\"}",
+                    "useNative": true,
+                    "showProcess": true,
+                    "variant": "outlined",
+                    "icon": "search",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_security": {
+                    "type": "staticText",
+                    "text": "security_hint",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                }
+            }
+        },
+        "_programs": {
+            "type": "panel",
+            "label": "Programs",
+            "items": {
+                "_programsIntro": {
+                    "type": "staticText",
+                    "text": "programs_intro",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_feedHeader": {
+                    "type": "header",
+                    "text": "Feed program",
+                    "size": 5,
+                    "newLine": true
+                },
+                "feedFlow": {
+                    "type": "number",
+                    "label": "Flow",
+                    "help": "min_flow_help",
+                    "unit": "%",
+                    "min": 0,
+                    "max": 100,
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 3,
+                    "lg": 2,
+                    "xl": 2
+                },
+                "feedMinutes": {
+                    "type": "number",
+                    "label": "Duration",
+                    "unit": "min",
+                    "min": 1,
+                    "max": 240,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 3,
+                    "lg": 2,
+                    "xl": 2
+                },
+                "_rinseHeader": {
+                    "type": "header",
+                    "text": "Rinse program",
+                    "size": 5,
+                    "newLine": true
+                },
+                "rinseFlow": {
+                    "type": "number",
+                    "label": "Flow",
+                    "unit": "%",
+                    "min": 0,
+                    "max": 100,
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 3,
+                    "lg": 2,
+                    "xl": 2
+                },
+                "rinseMinutes": {
+                    "type": "number",
+                    "label": "Duration",
+                    "unit": "min",
+                    "min": 1,
+                    "max": 240,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 3,
+                    "lg": 2,
+                    "xl": 2
+                }
+            }
+        }
+    }
+}
