@@ -31,7 +31,7 @@ class AquamedicSmartdrift extends utils.Adapter {
     constructor(options) {
         super({
             ...options,
-            name: 'aquamedic_smartdrift',
+            name: 'aquamedic-smartdrift',
         });
         /** @type {PumpClient | null} */
         this.client = null;

@@ -1,7 +1,7 @@
 {
     "cli": true,
     "target": "directory",
-    "adapterName": "aquamedic_smartdrift",
+    "adapterName": "aquamedic-smartdrift",
     "title": "Aqua Medic SmartDrift",
     "description": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
     "keywords": [

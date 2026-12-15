@@ -88,7 +88,7 @@ jobs:
 #          # Then uncomment and customize the following block:
 #          # sentry: true
 #          # sentry-token: ${{ secrets.SENTRY_AUTH_TOKEN }}
-#          # sentry-project: "iobroker-aquamedic_smartdrift"
-#          # sentry-version-prefix: "iobroker.aquamedic_smartdrift"
+#          # sentry-project: "iobroker-aquamedic-smartdrift"
+#          # sentry-version-prefix: "iobroker.aquamedic-smartdrift"
 #          # If your sentry project is linked to a GitHub repository, you can enable the following option
 #          # sentry-github-integration: true

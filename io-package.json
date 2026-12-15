@@ -1,6 +1,6 @@
 {
     "common": {
-        "name": "aquamedic_smartdrift",
+        "name": "aquamedic-smartdrift",
         "version": "0.0.1",
         "news": {
             "0.0.1": {
@@ -58,10 +58,10 @@
             "license": "MIT"
         },
         "platform": "Javascript/Node.js",
-        "icon": "aquamedic_smartdrift.png",
+        "icon": "aquamedic-smartdrift.png",
         "enabled": true,
-        "extIcon": "https://raw.githubusercontent.com/ThorstenBoettler/ioBroker.aquamedic_smartdrift/main/admin/aquamedic_smartdrift.png",
-        "readme": "https://github.com/ThorstenBoettler/ioBroker.aquamedic_smartdrift/blob/main/README.md",
+        "extIcon": "https://raw.githubusercontent.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/main/admin/aquamedic-smartdrift.png",
+        "readme": "https://github.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/blob/main/README.md",
         "loglevel": "info",
         "tier": 3,
         "mode": "daemon",

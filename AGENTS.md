@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents (Claude Code, GitHub Copilot, Codex, Cursor, Gemini and others) working on **ioBroker.aquamedic_smartdrift**, an ioBroker adapter. The project was created with [`@iobroker/create-adapter`](https://github.com/ioBroker/create-adapter); the answers are stored in `.create-adapter.json`.
+Instructions for AI coding agents (Claude Code, GitHub Copilot, Codex, Cursor, Gemini and others) working on **ioBroker.aquamedic-smartdrift**, an ioBroker adapter. The project was created with [`@iobroker/create-adapter`](https://github.com/ioBroker/create-adapter); the answers are stored in `.create-adapter.json`.
 
 Read this file completely before you change anything. ioBroker changes faster than your training data: when this file contradicts what you remember, this file wins. When you are not sure, read the linked documentation instead of guessing. Keep this file up to date when the project structure changes.
 
@@ -49,7 +49,7 @@ Do not report success without running them, and report failures honestly.
 For bigger changes, run the ioBroker repository checker in the project folder. It needs network access and the repository on GitHub:
 
 ```bash
-npx @iobroker/repochecker https://github.com/ThorstenBoettler/ioBroker.aquamedic_smartdrift --local
+npx @iobroker/repochecker https://github.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift --local
 ```
 
 ## Never do this without an explicit request of the user
@@ -70,7 +70,7 @@ If the user asks for support of a device or a service, check first whether an io
 ### Names and language
 
 - Code, identifiers, comments, log messages, README and commit messages are in English. Other languages only come from the translation files.
-- The repository is called `ioBroker.aquamedic_smartdrift`, the npm package `iobroker.aquamedic_smartdrift`.
+- The repository is called `ioBroker.aquamedic-smartdrift`, the npm package `iobroker.aquamedic-smartdrift`.
 - Object IDs: use stable IDs (serial numbers, device IDs), not display names that the user can change. A dot separates hierarchy levels and must not appear inside a part. Clean IDs built from external data with `name.replace(this.FORBIDDEN_CHARS, "_")` and prefer `A-Za-z0-9-_`.
 
 ### io-package.json and package.json

@@ -2,7 +2,7 @@ const path = require('path');
 const { tests } = require('@iobroker/testing');
 const { PumpSimulator } = require('../lib/simulator');
 
-const NS = 'aquamedic_smartdrift.0';
+const NS = 'aquamedic-smartdrift.0';
 
 /**
  * Poll a state until `pred` is true.
@@ -39,7 +39,7 @@ tests.integration(path.join(__dirname, '..'), {
                 harness = getHarness();
                 sim = new PumpSimulator({ host: '127.0.0.1', tcpPort: 0, udpPort: null, minuteMs: 300 });
                 const { tcpPort } = await sim.start();
-                await harness.changeAdapterConfig('aquamedic_smartdrift', {
+                await harness.changeAdapterConfig('aquamedic-smartdrift', {
                     native: { host: '127.0.0.1', port: tcpPort, passcode: 'SIMULATOR1', feedMinutes: 2 },
                 });
                 await harness.startAdapterAndWait(true);
@@ -103,7 +103,7 @@ tests.integration(path.join(__dirname, '..'), {
                 this.timeout(30000);
                 await harness.enableSendTo();
                 const help = await new Promise(resolve => harness.sendTo(NS, 'help', {}, resolve));
-                if (!help || !String(help.help).includes('aquamedic_smartdrift')) {
+                if (!help || !String(help.help).includes('aquamedic-smartdrift')) {
                     throw new Error(`help: ${JSON.stringify(help)}`);
                 }
                 const port = (await harness.getAdapterConfig()).native.port;

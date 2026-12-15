@@ -1,8 +1,8 @@
-![Logo](admin/aquamedic_smartdrift.png)
+![Logo](admin/aquamedic-smartdrift.png)
 
-# ioBroker.aquamedic_smartdrift
+# ioBroker.aquamedic-smartdrift
 
-**Tests:** ![Test and Release](https://github.com/ThorstenBoettler/ioBroker.aquamedic_smartdrift/workflows/Test%20and%20Release/badge.svg)
+**Tests:** ![Test and Release](https://github.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/workflows/Test%20and%20Release/badge.svg)
 
 ## Aqua Medic SmartDrift adapter for ioBroker
 
