@@ -14,8 +14,8 @@ network, without cloud, app account or 0-10 V cable. The Aqua Medic app keeps wo
 > this adapter talks to.
 
 **Status: in development, first tests on a real SmartDrift 7.1 done.** Login, module info, status
-and the writes of flow, frequency and wave mode work on the pump. Everything else is tested only against the
-pump simulator included in this repository.
+and the writes of power, flow, frequency, wave mode, wave form and feed pause work on the pump. Everything
+else, such as schedule and linkage, is tested only against the pump simulator included in this repository.
 
 ## Supported devices
 
