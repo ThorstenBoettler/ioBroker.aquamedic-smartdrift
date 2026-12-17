@@ -65,8 +65,8 @@ good idea.
 | `control.power` | boolean | pump on/off |
 | `control.mode` | number | 0 classic, 1 sine, 2 random, 3 constant |
 | `control.waveForm` | number | 0 pulse, 1 cross-flow |
-| `control.flow` | % | flow, how strong the pump runs; the pump raises values below 30 % |
-| `control.frequency` | % | how fast the pulses follow each other in the wave modes; low values give slow, clearly noticeable pulses |
+| `control.flow` | % | flow, how strong the pump runs, 30-100 |
+| `control.frequency` | % | how fast the pulses follow each other in the wave modes, 5-100; low values give slow, clearly noticeable pulses |
 | `control.feed` | boolean | the pump's own feed pause; **it stops the pump completely** |
 | `control.feedTime` | min | duration of the pump's own feed pause, 1-60 |
 | `control.timer` | boolean | the pump runs its own 48-slot schedule |
@@ -103,6 +103,8 @@ Found on EcoDrift pumps by aquamedic-local:
 
 Found on a SmartDrift 7.1:
 
+- The flow cannot be set below 30 % and the frequency not below 5 %. The adapter raises lower values to these
+  limits before it sends them.
 - After a write the pump can report the old value once more before it stays at the new one. The adapter holds
   back a status that contradicts a write just confirmed for up to 1.5 s, so the states do not jump back.
 
@@ -159,6 +161,7 @@ do not let scripts switch the pump off without a limit you have checked.
 - (ThorstenBoettler) Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator
 - (ThorstenBoettler) Adapter with control, schedule, fault and program states, discovery and passcode fetching in the settings
 - (ThorstenBoettler) Feed and rinse programs that bring back the values from before, also after a restart
+- (ThorstenBoettler) Flow starts at 30 % and frequency at 5 %, the limits of the pump; lower values are raised
 - (ThorstenBoettler) States no longer jump back for a moment when the pump reports the old value once more after a write
 
 ## License

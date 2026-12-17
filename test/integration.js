@@ -42,6 +42,21 @@ tests.integration(path.join(__dirname, '..'), {
                 await harness.changeAdapterConfig('aquamedic-smartdrift', {
                     native: { host: '127.0.0.1', port: tcpPort, passcode: 'SIMULATOR1', feedMinutes: 2 },
                 });
+                // as created by a version that did not know the minimum, renamed by the user
+                await harness.objects.setObjectAsync(`${NS}.control.frequency`, {
+                    type: 'state',
+                    common: {
+                        name: 'My frequency',
+                        type: 'number',
+                        role: 'level',
+                        read: true,
+                        write: true,
+                        min: 0,
+                        max: 100,
+                        unit: '%',
+                    },
+                    native: {},
+                });
                 await harness.startAdapterAndWait(true);
             });
 
@@ -59,6 +74,13 @@ tests.integration(path.join(__dirname, '..'), {
                 }
                 await waitForState(harness, 'info.firmware', s => s.val === '04020B25');
                 await waitForState(harness, 'faults.any', s => s.val === false);
+            });
+
+            it('sets the minimum of existing objects and keeps the rest', async () => {
+                const { common } = await harness.objects.getObjectAsync(`${NS}.control.frequency`);
+                if (common.min !== 5 || common.max !== 100 || common.name !== 'My frequency') {
+                    throw new Error(`control.frequency: ${JSON.stringify(common)}`);
+                }
             });
 
             it('writes a value and confirms it with ack', async function () {

@@ -119,6 +119,15 @@ class AquamedicSmartdrift extends utils.Adapter {
             const { _id, ...rest } = obj;
             await this.setObjectNotExistsAsync(_id, /** @type {ioBroker.SettableObject} */ (rest));
         }
+        // objects created before the minimum of the pump was known
+        const limited = Object.keys(pr.MINIMUM).map(key => `control.${key}`);
+        for (const { _id, common } of OBJECTS.filter(o => limited.includes(o._id))) {
+            const { min, desc } = /** @type {ioBroker.StateCommon} */ (common);
+            const existing = await this.getObjectAsync(_id);
+            if (existing && existing.common.min !== min) {
+                await this.extendObjectAsync(_id, { common: { min, desc } });
+            }
+        }
     }
 
     /**
