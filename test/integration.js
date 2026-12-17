@@ -57,6 +57,11 @@ tests.integration(path.join(__dirname, '..'), {
                     },
                     native: {},
                 });
+                await harness.objects.setObjectAsync(`${NS}.schedule.slots`, {
+                    type: 'state',
+                    common: { name: 'Time slots', type: 'string', role: 'json', read: true, write: false },
+                    native: {},
+                });
                 await harness.startAdapterAndWait(true);
             });
 
@@ -76,10 +81,14 @@ tests.integration(path.join(__dirname, '..'), {
                 await waitForState(harness, 'faults.any', s => s.val === false);
             });
 
-            it('sets the minimum of existing objects and keeps the rest', async () => {
+            it('updates objects of an earlier version and keeps the rest', async () => {
                 const { common } = await harness.objects.getObjectAsync(`${NS}.control.frequency`);
                 if (common.min !== 5 || common.max !== 100 || common.name !== 'My frequency') {
                     throw new Error(`control.frequency: ${JSON.stringify(common)}`);
+                }
+                const slots = await harness.objects.getObjectAsync(`${NS}.schedule.slots`);
+                if (slots.common.write !== true || slots.common.name !== 'Time slots') {
+                    throw new Error(`schedule.slots: ${JSON.stringify(slots.common)}`);
                 }
             });
 
@@ -90,6 +99,20 @@ tests.integration(path.join(__dirname, '..'), {
                 if (sim.status.flow !== 50 || sim.status.frequency !== 100) {
                     throw new Error(`simulator has flow ${sim.status.flow}, frequency ${sim.status.frequency}`);
                 }
+            });
+
+            it('writes the schedule and shows the one of the pump again after a wrong one', async function () {
+                this.timeout(30000);
+                const id = `${NS}.schedule.slots`;
+                const wanted = [{ start: '08:00', end: '20:00', mode: 'sine', flow: 60, frequency: 40 }];
+                await harness.states.setStateAsync(id, { val: JSON.stringify(wanted), ack: false });
+                const st = await waitForState(harness, 'schedule.slots', s => s.ack && String(s.val).includes('sine'));
+                const pump = JSON.stringify(sim.status.schedule);
+                if (st.val !== pump || sim.status.schedule.length !== 1) {
+                    throw new Error(`state ${st.val}, simulator ${pump}`);
+                }
+                await harness.states.setStateAsync(id, { val: '[{"start":"8 Uhr"}]', ack: false });
+                await waitForState(harness, 'schedule.slots', s => s.ack === true && s.val === pump);
             });
 
             it('shows a value changed on the pump', async function () {
