@@ -108,6 +108,7 @@ class AquamedicSmartdrift extends utils.Adapter {
         }
 
         this.subscribeStates('control.*');
+        this.subscribeStates('schedule.slots');
         this.subscribeStates('programs.feed');
         this.subscribeStates('programs.rinse');
         client.start();
@@ -119,13 +120,15 @@ class AquamedicSmartdrift extends utils.Adapter {
             const { _id, ...rest } = obj;
             await this.setObjectNotExistsAsync(_id, /** @type {ioBroker.SettableObject} */ (rest));
         }
-        // objects created before the minimum of the pump was known
-        const limited = Object.keys(pr.MINIMUM).map(key => `control.${key}`);
-        for (const { _id, common } of OBJECTS.filter(o => limited.includes(o._id))) {
-            const { min, desc } = /** @type {ioBroker.StateCommon} */ (common);
+        // states that changed since an earlier version created them
+        const changed = [...Object.keys(pr.MINIMUM).map(key => `control.${key}`), 'schedule.slots'];
+        for (const { _id, common } of OBJECTS.filter(o => changed.includes(o._id))) {
+            const { min, write, desc } = /** @type {ioBroker.StateCommon} */ (common);
             const existing = await this.getObjectAsync(_id);
-            if (existing && existing.common.min !== min) {
-                await this.extendObjectAsync(_id, { common: { min, desc } });
+            if (existing && (existing.common.min !== min || existing.common.write !== write)) {
+                await this.extendObjectAsync(_id, {
+                    common: min === undefined ? { write, desc } : { min, write, desc },
+                });
             }
         }
     }
@@ -205,7 +208,9 @@ class AquamedicSmartdrift extends utils.Adapter {
         const [group, key] = local.split('.');
         try {
             if (group === 'control' && CONTROL_KEYS.includes(key)) {
-                await this.writeControl(key, state.val);
+                await this.writeValue(local, key, state.val);
+            } else if (local === 'schedule.slots') {
+                await this.writeValue(local, 'schedule', state.val);
             } else if (group === 'programs' && PROGRAM_NAMES.includes(key)) {
                 await this.switchProgram(key, !!state.val);
             }
@@ -215,12 +220,13 @@ class AquamedicSmartdrift extends utils.Adapter {
     }
 
     /**
-     * A user command on control.<key>: send it, then confirm the value the pump reports.
+     * A user command on control.<key> or schedule.slots: send it, then confirm the value the pump reports.
      *
+     * @param {string} id state ID without namespace
      * @param {string} key protocol key
      * @param {ioBroker.StateValue} value requested value
      */
-    async writeControl(key, value) {
+    async writeValue(id, key, value) {
         const client = this.client;
         if (!client) {
             throw new Error('no pump configured');
@@ -229,15 +235,14 @@ class AquamedicSmartdrift extends utils.Adapter {
             const res = await client.write({ [key]: value });
             if (!res.confirmed) {
                 this.log.warn(
-                    `control.${key}: the pump reports ${res.differences.map(d => `${d.key}=${String(d.got)}`).join(', ')} instead of the value written`,
+                    `${id}: the pump reports ${res.differences.map(d => `${d.key}=${JSON.stringify(d.got)}`).join(', ')} instead of the value written`,
                 );
             }
-            const now = statesFromStatus(res.status);
-            await this.setState(`control.${key}`, now[`control.${key}`], true);
+            await this.setState(id, statesFromStatus(res.status)[id], true);
         } catch (err) {
             // show the value the pump really has again
             if (client.status) {
-                await this.setState(`control.${key}`, statesFromStatus(client.status)[`control.${key}`], true);
+                await this.setState(id, statesFromStatus(client.status)[id], true);
             }
             throw err;
         }

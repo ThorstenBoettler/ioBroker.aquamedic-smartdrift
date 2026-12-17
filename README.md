@@ -71,7 +71,8 @@ good idea.
 | `control.feedTime` | min | duration of the pump's own feed pause, 1-60 |
 | `control.timer` | boolean | the pump runs its own 48-slot schedule |
 | `control.linkage` | number | 0 independent, 1 master, 2 slave |
-| `schedule.*` | read only | what the pump's schedule does now; `schedule.slots` as JSON |
+| `schedule.slots` | JSON | the schedule stored in the pump, see [Schedule](#schedule); writing replaces it |
+| other `schedule.*` | read only | what the pump's schedule does now |
 | `faults.overcurrent`, `faults.overvoltage`, `faults.overtemperature`, `faults.undervoltage`, `faults.lockedRotor`, `faults.dryRun`, `faults.moduleLink` | boolean | fault flags of the pump |
 | `faults.any`, `faults.list` | boolean, text | any fault, and which |
 | `programs.feed`, `programs.rinse` | boolean | start (true) or end early (false) a program |
@@ -79,6 +80,29 @@ good idea.
 | `programs.saved` | JSON | values that come back after the program |
 
 Write `control.*` with `ack: false`; the adapter sets `ack: true` with the value the pump reports.
+
+### Schedule
+
+The pump stores a schedule of up to 48 entries and runs it by itself while `control.timer` is on, also without
+ioBroker. `schedule.slots` shows it as a JSON list. Write a new list to replace the whole schedule, `[]` empties it:
+
+```json
+[
+    { "start": "00:00", "end": "07:00", "mode": "constant", "flow": 30 },
+    { "start": "07:00", "end": "12:00", "mode": "sine", "flow": 60, "frequency": 40, "waveForm": "pulse" },
+    { "start": "12:00", "end": "12:10", "mode": "feed", "feedTime": 10 },
+    { "start": "12:10", "end": "22:00", "mode": "random", "flow": 70, "frequency": 50 },
+    { "start": "22:00", "end": "23:59", "mode": "constant", "flow": 30 }
+]
+```
+
+- `mode`: `classic`, `sine`, `random`, `constant`, `feed` (feed pause) or `off` (meant to stop the pump).
+- Wave modes need `flow` (30-100 %). `frequency` (5-100 %, default 100) and `waveForm` (`pulse` or `crossflow`,
+  default `pulse`) are optional. `feed` needs `feedTime` (1-60 min).
+- Entries must not overlap or cross midnight; split a night into two entries. The whole day is `00:00` to `24:00`.
+- The adapter checks the list before it sends anything. When something is wrong, the reason is in the log and the
+  state shows the schedule of the pump again. `slot` is the place in the pump, the adapter assigns it by start time.
+- The times follow the clock of the pump, which the adapter can neither read nor set.
 
 ### Programs
 
@@ -161,6 +185,7 @@ do not let scripts switch the pump off without a limit you have checked.
 - (ThorstenBoettler) Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator
 - (ThorstenBoettler) Adapter with control, schedule, fault and program states, discovery and passcode fetching in the settings
 - (ThorstenBoettler) Feed and rinse programs that bring back the values from before, also after a restart
+- (ThorstenBoettler) The schedule of the pump can be written as JSON in `schedule.slots`
 - (ThorstenBoettler) Flow starts at 30 % and frequency at 5 %, the limits of the pump; lower values are raised
 - (ThorstenBoettler) States no longer jump back for a moment when the pump reports the old value once more after a write
 
