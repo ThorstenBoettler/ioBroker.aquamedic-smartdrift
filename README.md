@@ -13,14 +13,15 @@ network, without cloud, app account or 0-10 V cable. The Aqua Medic app keeps wo
 > "SmartDrift" and "EcoDrift" are product names of the manufacturer and are used only to say which devices
 > this adapter talks to.
 
-**Status: in development, not yet tested on a real SmartDrift.** Everything is tested against the pump
-simulator included in this repository.
+**Status: in development, first tests on a real SmartDrift 7.1 done.** Login, module info, status
+and the writes of flow, frequency and wave mode work on the pump. Everything else is tested only against the
+pump simulator included in this repository.
 
 ## Supported devices
 
 | Device | Status |
 |---|---|
-| SmartDrift x.1 (e.g. 7.1) | target device, not tested on hardware yet |
+| SmartDrift x.1 | target device; first tests done on a SmartDrift 7.1 (Wi-Fi module firmware 04020B25) |
 | EcoDrift x.3 | same product key and protocol; the protocol was confirmed on EcoDrift 4.3 and 8.3 (Wi-Fi module 04020B25) by [aquamedic-local](https://github.com/patrickk88/aquamedic-local) |
 
 SmartDrift x.1 and EcoDrift x.3 share the Gizwits product key `63632f4902094055ab3fd994c0d612fa`. For
@@ -64,8 +65,8 @@ good idea.
 | `control.power` | boolean | pump on/off |
 | `control.mode` | number | 0 classic, 1 sine, 2 random, 3 constant |
 | `control.waveForm` | number | 0 pulse, 1 cross-flow |
-| `control.flow` | % | flow; the pump raises values below 30 % |
-| `control.frequency` | % | frequency of the wave |
+| `control.flow` | % | flow, how strong the pump runs; the pump raises values below 30 % |
+| `control.frequency` | % | how fast the pulses follow each other in the wave modes; low values give slow, clearly noticeable pulses |
 | `control.feed` | boolean | the pump's own feed pause; **it stops the pump completely** |
 | `control.feedTime` | min | duration of the pump's own feed pause, 1-60 |
 | `control.timer` | boolean | the pump runs its own 48-slot schedule |
@@ -99,6 +100,11 @@ Found on EcoDrift pumps by aquamedic-local:
   another value than written.
 - Switching the schedule off does not bring back the earlier manual flow.
 - The built-in feed pause stops the pump completely.
+
+Found on a SmartDrift 7.1:
+
+- After a write the pump can report the old value once more before it stays at the new one. The adapter holds
+  back a status that contradicts a write just confirmed for up to 1.5 s, so the states do not jump back.
 
 ## Development
 
@@ -153,6 +159,7 @@ do not let scripts switch the pump off without a limit you have checked.
 - (ThorstenBoettler) Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator
 - (ThorstenBoettler) Adapter with control, schedule, fault and program states, discovery and passcode fetching in the settings
 - (ThorstenBoettler) Feed and rinse programs that bring back the values from before, also after a restart
+- (ThorstenBoettler) States no longer jump back for a moment when the pump reports the old value once more after a write
 
 ## License
 
