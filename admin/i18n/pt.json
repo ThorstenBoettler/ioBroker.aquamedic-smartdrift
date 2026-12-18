@@ -25,6 +25,7 @@
     "schedule_empty": "A tabela está vazia, nada foi gravado. Carregue primeiro a programação da bomba ou adicione uma linha.",
     "schedule_end_error": "Hora após o início, no máximo 23:59 (24:00 apenas para o dia inteiro)",
     "schedule_failed": "Falha ao gravar a programação: %s",
+    "schedule_gaps": "A programação da bomba tem lacunas: ${data._scheduleGaps}. Nesses horários a bomba fica parada enquanto a programação está ativa. Preencha as lacunas com mais linhas.",
     "schedule_invalid": "A programação não foi gravada: %s",
     "schedule_not_connected": "O adaptador não está conectado à bomba. Nada foi lido ou gravado.",
     "schedule_overlap": "Estas entradas se sobrepõem: %s e %s. Nada foi gravado.",

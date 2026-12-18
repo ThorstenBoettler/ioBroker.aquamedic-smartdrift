@@ -25,6 +25,7 @@
     "schedule_empty": "表格为空，未写入任何内容。请先加载水泵的时间表或添加一行。",
     "schedule_end_error": "晚于开始时间，最晚 23:59（24:00 仅用于全天）",
     "schedule_failed": "写入时间表失败：%s",
+    "schedule_gaps": "泵中的时间表有空档：${data._scheduleGaps}。时间表运行时，泵在这些时间段会停止。请添加更多行来填补空档。",
     "schedule_invalid": "时间表未写入：%s",
     "schedule_not_connected": "适配器未连接到水泵。未读取或写入任何内容。",
     "schedule_overlap": "这些条目重叠：%s 和 %s。未写入任何内容。",

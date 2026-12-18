@@ -186,6 +186,9 @@ tests.integration(path.join(__dirname, '..'), {
                 if (written.result !== 'writtenTimerOff' || first.mode !== 'feed' || first.end !== '07:10') {
                     throw new Error(`writeSchedule: ${JSON.stringify(written)}, simulator ${JSON.stringify(first)}`);
                 }
+                if (!written.native._scheduleGaps.startsWith('00:00-07:00')) {
+                    throw new Error(`gaps after writing: ${JSON.stringify(written.native)}`);
+                }
                 if (written.native._schedule[0].start !== '07:00' || written.native._scheduleTurn !== 0) {
                     throw new Error(`rows after writing: ${JSON.stringify(written.native)}`);
                 }

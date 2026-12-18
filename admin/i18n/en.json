@@ -25,6 +25,7 @@
     "schedule_empty": "The table is empty, nothing was written. Load the schedule of the pump first or add a row.",
     "schedule_end_error": "Time after the start, at most 23:59 (24:00 only for the whole day)",
     "schedule_failed": "Writing the schedule failed: %s",
+    "schedule_gaps": "The schedule in the pump has gaps: ${data._scheduleGaps}. The pump stands still at these times while the schedule runs. Fill the gaps with more rows.",
     "schedule_invalid": "The schedule was not written: %s",
     "schedule_not_connected": "The adapter is not connected to the pump. Nothing was read or written.",
     "schedule_overlap": "These entries overlap: %s and %s. Nothing was written.",

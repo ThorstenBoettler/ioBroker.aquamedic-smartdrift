@@ -13,20 +13,44 @@ network, without cloud, app account or 0-10 V cable. The Aqua Medic app keeps wo
 > "SmartDrift" and "EcoDrift" are product names of the manufacturer and are used only to say which devices
 > this adapter talks to.
 
-**Status: in development, first tests on a real SmartDrift 7.1 done.** Login, module info, status
-and the writes of power, flow, frequency, wave mode, wave form and feed pause work on the pump. It also stores
-a written schedule. Everything else, such as running the schedule and linkage, is tested only against the pump
-simulator included in this repository.
+**Status: tested on a real SmartDrift 7.1.** Control, schedule, feed and rinse program work on the pump, see
+[Tests on a real pump](#tests-on-a-real-pump) for the details and for what is tested only with the pump simulator
+included in this repository.
 
 ## Supported devices
 
 | Device | Status |
 |---|---|
-| SmartDrift x.1 | target device; first tests done on a SmartDrift 7.1 (Wi-Fi module firmware 04020B25) |
+| SmartDrift x.1 | target device; tested on a SmartDrift 7.1 (Wi-Fi module firmware 04020B25) |
 | EcoDrift x.3 | same product key and protocol; the protocol was confirmed on EcoDrift 4.3 and 8.3 (Wi-Fi module 04020B25) by [aquamedic-local](https://github.com/patrickk88/aquamedic-local) |
 
 SmartDrift x.1 and EcoDrift x.3 share the Gizwits product key `63632f4902094055ab3fd994c0d612fa`. For
 other product keys the adapter reads the pump but never writes.
+
+### Tests on a real pump
+
+Done on 2026-12-17 and 2026-12-18 on a SmartDrift 7.1 in a running aquarium. The values the pump reported were
+compared with what the pump and its controller did.
+
+| Tested | Result |
+|---|---|
+| Passcode, login, module info, status | works, the values match the pump |
+| Connection | stayed up overnight, after the Wi-Fi was set up as described [below](#the-adapter-does-not-connect) |
+| Power, wave form, feed pause of the pump | work |
+| Flow, frequency, constant flow, classic, sine and random wave | work, the pump confirms a write in less than 0.5 s |
+| Write the schedule, read it back | identical, also while the schedule runs |
+| Schedule table of the settings: load, change, write | works, the pump stored the changed schedule |
+| Run the schedule: sine, random with cross-flow, feed, off, constant | every change on time to the minute, the pump did what the entry says |
+| Clock of the pump | right to the second, local time |
+| Feed program, ended early | constant 30 %, then back to the values from before |
+| Rinse program, ended by itself | constant 75 % for 15 min, then back to the values from before |
+| Feed program while the schedule runs | switches the schedule off and on again afterwards |
+| Restart of the adapter during the feed program | the program goes on and brings back the schedule |
+| Pump without power for a short time | the adapter reconnects by itself; schedule and clock of the pump are still right |
+| Fault messages | undervoltage, reported while the pump lost its power |
+
+Not tested on a real pump, only with the simulator: linkage (needs a second pump), the other fault messages, and a
+program that ends while the adapter is stopped.
 
 ## How it works
 
@@ -101,7 +125,7 @@ ioBroker.
 
 The easiest way to change it is the table in the tab *Schedule* of the instance settings: *Load from the pump*, change
 the rows, *Write to the pump*. The instance must be running and connected. The table belongs to the pump, not to the
-settings: saving the settings does not send it.
+settings: saving the settings does not send it. After loading and writing, the tab warns about times without an entry.
 
 Scripts use `schedule.slots`, which shows the schedule as a JSON list. Write a new list to replace the whole schedule,
 `[]` empties it:
@@ -116,15 +140,23 @@ Scripts use `schedule.slots`, which shows the schedule as a JSON list. Write a n
 ]
 ```
 
-- `mode`: `classic`, `sine`, `random`, `constant`, `feed` (feed pause) or `off` (meant to stop the pump).
+- `mode`: `classic`, `sine`, `random`, `constant`, `feed` (feed pause) or `off` (stops the pump).
 - Wave modes need `flow` (30-100 %). `frequency` (5-100 %, default 100) and `waveForm` (`pulse` or `crossflow`,
   default `pulse`) are optional. `feed` needs `feedTime` (1-60 min).
 - Entries must not overlap or cross midnight; split a night into two entries. The whole day is `00:00` to `24:00`.
 - The adapter checks the list before it sends anything. When something is wrong, the reason is in the log and the
   state shows the schedule of the pump again. `slot` is the place in the pump, the adapter assigns it by start time.
+- **The pump stands still at times without an entry** (seen on a SmartDrift 7.1). Let the entries follow each other
+  without gaps. The last entry ends at 23:59 at the latest; whether the pump stops for the minute until midnight is
+  not checked.
+- A `feed` entry stops the pump until the entry ends, also when `feedTime` is shorter (seen on a SmartDrift 7.1). So
+  make the entry as long as the feed pause.
 - The times follow the clock of the pump, which the adapter can neither read nor set.
 
 ### Programs
+
+`programs.feed` keeps the water moving gently while the animals are fed. Do not mix it up with `control.feed`, the
+pump's own feed pause, which stops the pump completely.
 
 A program switches off the pump's schedule and its feed pause, switches the pump on and runs it constant
 at the configured flow. When the time is over (or the program state is set to false), the values from
@@ -151,6 +183,10 @@ Found on a SmartDrift 7.1:
   limits before it sends them.
 - After a write the pump can report the old value once more before it stays at the new one. The adapter holds
   back a status that contradicts a write just confirmed for up to 1.5 s, so the states do not jump back.
+- The pump runs its schedule on time to the minute. `control.flow` follows the schedule then, `control.mode`,
+  `control.waveForm` and `control.frequency` keep the manual values; see `schedule.*` for what the pump does.
+- During `feed`, `off` and gaps in the schedule the pump stands still, but `control.flow` shows 30 % and `control.power`
+  stays on.
 
 ## Development
 
@@ -199,6 +235,11 @@ do not let scripts switch the pump off without a limit you have checked.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (ThorstenBoettler) The schedule table warns about gaps, because the pump stands still at times without an entry
+- (ThorstenBoettler) `schedule.feedTime` shows the duration and `schedule.flow` 0 % during a feed pause of the schedule
+
 ### 1.0.0 (2026-12-18)
 
 - (ThorstenBoettler) Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator
