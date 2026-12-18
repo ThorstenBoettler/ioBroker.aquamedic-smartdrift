@@ -1,136 +1,149 @@
 {
-    "common": {
-        "name": "aquamedic-smartdrift",
-        "version": "0.0.1",
-        "news": {
-            "0.0.1": {
-                "en": "initial release",
-                "de": "Erstveröffentlichung",
-                "ru": "Начальная версия",
-                "pt": "lançamento inicial",
-                "nl": "Eerste uitgave",
-                "fr": "Première version",
-                "it": "Versione iniziale",
-                "es": "Versión inicial",
-                "pl": "Pierwsze wydanie",
-                "uk": "Початкова версія",
-                "zh-cn": "首次出版"
-            }
-        },
-        "titleLang": {
-            "en": "Aqua Medic SmartDrift",
-            "de": "Aqua Medic SmartDrift",
-            "ru": "Aqua Medic SmartDrift",
-            "pt": "Aqua Medic SmartDrift",
-            "nl": "Aqua Medic SmartDrift",
-            "fr": "Aqua Medic SmartDrift",
-            "it": "Aqua Medic SmartDrift",
-            "es": "Aqua Medic SmartDrift",
-            "pl": "Aqua Medic SmartDrift",
-            "uk": "Aqua Medic SmartDrift",
-            "zh-cn": "Aqua Medic SmartDrift"
-        },
-        "desc": {
-            "en": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-            "de": "Lokale Steuerung von Aqua Medic SmartDrift Pumpen im Heimnetz, ohne Cloud",
-            "ru": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-            "pt": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-            "nl": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-            "fr": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-            "it": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-            "es": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-            "pl": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-            "uk": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-            "zh-cn": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud"
-        },
-        "authors": [
-            "ThorstenBoettler <57589233+ThorstenBoettler@users.noreply.github.com>"
-        ],
-        "keywords": [
-            "aqua medic",
-            "smartdrift",
-            "ecodrift",
-            "aquarium",
-            "pump"
-        ],
-        "licenseInformation": {
-            "type": "free",
-            "license": "MIT"
-        },
-        "platform": "Javascript/Node.js",
-        "icon": "aquamedic-smartdrift.png",
-        "enabled": true,
-        "extIcon": "https://raw.githubusercontent.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/main/admin/aquamedic-smartdrift.png",
-        "readme": "https://github.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/blob/main/README.md",
-        "loglevel": "info",
-        "tier": 3,
-        "mode": "daemon",
-        "type": "household",
-        "compact": true,
-        "connectionType": "local",
-        "dataSource": "push",
-        "adminUI": {
-            "config": "json"
-        },
-        "dependencies": [
-            {
-                "js-controller": ">=6.0.11"
-            }
-        ],
-        "globalDependencies": [
-            {
-                "admin": ">=7.6.20"
-            }
-        ],
-        "messagebox": true,
-        "supportedMessages": {
-            "help": true,
-            "custom": true
-        }
+  "common": {
+    "name": "aquamedic-smartdrift",
+    "version": "1.0.0",
+    "news": {
+      "1.0.0": {
+        "en": "Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator\nAdapter with control, schedule, fault and program states, discovery and passcode fetching in the settings\nFeed and rinse programs that bring back the values from before, also after a restart\nThe schedule of the pump can be edited as a table in the settings or written as JSON in `schedule.slots`\nFlow starts at 30 % and frequency at 5 %, the limits of the pump; lower values are raised\nStates no longer jump back for a moment when the pump reports the old value once more after a write\nThe settings are translated into all languages of ioBroker",
+        "de": "Protokollmodul aus aquamedic-local übernommen, Verbindung mit automatischem Neuaufbau und Warteschlange für Schreibbefehle, Pumpensimulator\nAdapter mit Datenpunkten für Steuerung, Zeitplan, Störungen und Programme, Pumpensuche und Abruf des Passcodes in den Einstellungen\nFütter- und Spülprogramm, die danach die vorherigen Werte wiederherstellen, auch nach einem Neustart\nDer Zeitplan der Pumpe kann als Tabelle in den Einstellungen bearbeitet oder als JSON in `schedule.slots` geschrieben werden\nDie Strömung beginnt bei 30 % und die Frequenz bei 5 %, den Grenzen der Pumpe; niedrigere Werte werden angehoben\nDatenpunkte springen nicht mehr kurz zurück, wenn die Pumpe nach dem Schreiben noch einmal den alten Wert meldet\nDie Einstellungen sind in alle Sprachen von ioBroker übersetzt",
+        "ru": "Модуль протокола, портированный из aquamedic-local, клиент подключения с очередью повторного подключения и записи, симулятор насоса\nАдаптер с управлением, расписанием, неисправностями и состояниями программы, обнаружением и загрузкой пароля в настройках\nПрограммы кормления и промывки, восстанавливающие прежние значения, в том числе после перезапуска\nРасписание работы насоса можно отредактировать в виде таблицы в настройках или записать в формате JSON в `schedule.slots`\nРасход начинается с 30%, частота — 5%, пределы работы насоса; более низкие значения повышаются\nСостояния больше не возвращаются в прошлое, когда насос снова сообщает старое значение после записи\nНастройки переведены на все языки ioBroker",
+        "pt": "Módulo de protocolo portado do aquamedic-local, cliente com fila de reconexão e gravação, simulador de bomba\nAdaptador com controle, cronograma, falhas e programas, descoberta e busca de senha nas configurações\nProgramas de alimentação e enxágue que restauram os valores anteriores, também após uma reinicialização\nO cronograma da bomba pode ser editado em tabela ou em JSON em `schedule.slots`\nO fluxo começa em 30% e a frequência em 5%, limites da bomba; valores menores sobem\nOs estados não recuam mais quando a bomba relata o valor antigo após uma gravação\nOs ajustes são traduzidos em todos os idiomas do ioBroker",
+        "nl": "Protocolmodule geport vanaf aquamedic-local, verbindingsclient met wachtrij voor opnieuw verbinden en schrijven, pompsimulator\nAdapter met controle-, schema-, fout- en programmastatus, detectie en ophalen van de toegangscode in de instellingen\nVoer- en spoelprogramma's die de waarden van vroeger terughalen, ook na een herstart\nHet schema van de pomp kan in de instellingen als tabel worden bewerkt of als JSON worden geschreven in `schedule.slots`\nHet debiet begint bij 30% en de frequentie bij 5%, de grenswaarden van de pomp; lagere waarden worden verhoogd\nStaten springen niet langer even terug wanneer de pomp de oude waarde opnieuw rapporteert na een schrijfbeurt\nDe instellingen zijn vertaald in alle talen van ioBroker",
+        "fr": "Module de protocole porté depuis Aquamedic-Local, client de connexion avec file d'écriture et de reconnexion, simulateur de pompe\nAdaptateur avec contrôle, calendrier, état des pannes et des programmes, découverte et saisie du code dans les réglages\nProgrammes de nourrissage et de rinçage qui rétablissent les valeurs d'avant, également après un redémarrage\nLe planning de la pompe peut être modifié sous forme de tableau dans les réglages ou écrit au format JSON dans `schedule.slots`\nLe débit commence à 30 % et la fréquence à 5 %, limites de la pompe ; les valeurs basses sont augmentées\nLes états ne reviennent plus brièvement en arrière lorsque la pompe renvoie encore une fois l'ancienne valeur après une écriture\nLes paramètres sont traduits dans toutes les langues d'ioBroker",
+        "it": "Modulo protocollo trasferito da aquamedic-local, client con coda di riconnessione e scrittura, pump simulator\nAdattatore con controllo, pianificazione, errori e stati del programma, rilevamento e password\nProgrammi di alimentazione e risciacquo che ripristinano i valori precedenti, anche dopo un riavvio\nIl programma orario della pompa può essere modificato come tabella nelle impostazioni o scritto come JSON in `schedule.slots`\nLa portata parte dal 30 % e la frequenza dal 5 %, i limiti della pompa; i valori più bassi vengono aumentati\nGli stati non tornano più brevemente indietro quando la pompa riporta ancora una volta il vecchio valore dopo una scrittura\nLe impostazioni sono tradotte in tutte le lingue di ioBroker",
+        "es": "Módulo de protocolo portado desde aquamedic-local, cliente de conexión con cola de reconexión y escritura, simulador de bomba\nAdaptador con estados de control, horario, error y programa, detección y búsqueda de códigos en los ajustes\nProgramas de alimentación y enjuague que restauran los valores anteriores, también tras un reinicio\nLa programación de la bomba puede editarse como tabla en los ajustes o escribirse como JSON en `schedule.slots`\nEl flujo comienza en el 30% y la frecuencia en el 5%, los límites de la bomba; los valores bajos suben\nLos estados ya no saltan un momento cuando la bomba informa del valor anterior una vez más tras escribir\nLos ajustes están traducidos a todos los idiomas de ioBroker",
+        "pl": "Moduł protokołu przeniesiony z aquamedic-local, klient połączenia z kolejką ponownego połączenia i zapisu, symulator pompy\nAdapter z kontrolą, harmonogramem, stanami usterek i programu, wykrywaniem i pobieraniem hasła w ustawieniach\nProgramy karmienia i płukania, które przywracają poprzednie wartości, również po ponownym uruchomieniu\nHarmonogram pompy można edytować jako tabelę w ustawieniach lub zapisać jako JSON w `schedule.slots`\nPrzepływ zaczyna się od 30%, a częstotliwość przy 5%, granice pompy; niższe wartości są podnoszone\nStany nie odskakują już na chwilę, gdy pompa ponownie zgłosi starą wartość po zapisaniu\nUstawienia są tłumaczone na wszystkie języki ioBroker",
+        "uk": "Модуль протоколу портований з aquamedic-local, клієнт підключення з чергою повторного підключення та запису, симулятор насоса\nАдаптер з контролем, розкладом, станами несправності та програми, виявленням та отриманням пароля в налаштуваннях\nПрограми годування та промивання, які повертають попередні значення, також після перезапуску\nРозклад роботи насоса можна редагувати у вигляді таблиці в налаштуваннях або записати як JSON в `schedule.slots`\nПотік починається від 30% і частота на 5%, межі насоса; нижчі значення підвищуються\nСтани більше не стрибають назад на мить, коли насос знову повідомляє про старе значення після запису\nНалаштування перекладені на всі мови ioBroker",
+        "zh-cn": "协议模块从 aquamedic-local 移植，带有重新连接和写入队列的连接客户端，泵模拟器\n在设置中包含控制、计划、故障和程序状态、发现和密码提取功能的适配器\n喂食和冲洗程序会恢复之前的值，重启后也是如此\n水泵的时间表可以在设置中以表格形式编辑，也可以以 JSON 形式写入 `schedule.slots`\n流量从 30% 开始，频率从 5% 开始，这是泵的极限；较低的值会提高\n当水泵在写入后再次报告旧值时，状态不再短暂跳回\n这些设置已翻译成 ioBroker 的所有语言"
+      },
+      "0.0.1": {
+        "en": "initial release",
+        "de": "Erstveröffentlichung",
+        "ru": "Начальная версия",
+        "pt": "lançamento inicial",
+        "nl": "Eerste uitgave",
+        "fr": "Première version",
+        "it": "Versione iniziale",
+        "es": "Versión inicial",
+        "pl": "Pierwsze wydanie",
+        "uk": "Початкова версія",
+        "zh-cn": "首次出版"
+      }
     },
-    "native": {
-        "host": "",
-        "port": 12416,
-        "passcode": "",
-        "feedFlow": 30,
-        "feedMinutes": 10,
-        "rinseFlow": 75,
-        "rinseMinutes": 15
+    "titleLang": {
+      "en": "Aqua Medic SmartDrift",
+      "de": "Aqua Medic SmartDrift",
+      "ru": "Aqua Medic SmartDrift",
+      "pt": "Aqua Medic SmartDrift",
+      "nl": "Aqua Medic SmartDrift",
+      "fr": "Aqua Medic SmartDrift",
+      "it": "Aqua Medic SmartDrift",
+      "es": "Aqua Medic SmartDrift",
+      "pl": "Aqua Medic SmartDrift",
+      "uk": "Aqua Medic SmartDrift",
+      "zh-cn": "Aqua Medic SmartDrift"
     },
-    "encryptedNative": [
-        "passcode"
+    "desc": {
+      "en": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+      "de": "Lokale Steuerung von Aqua Medic SmartDrift Pumpen im Heimnetz, ohne Cloud",
+      "ru": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+      "pt": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+      "nl": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+      "fr": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+      "it": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+      "es": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+      "pl": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+      "uk": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
+      "zh-cn": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud"
+    },
+    "authors": [
+      "ThorstenBoettler <57589233+ThorstenBoettler@users.noreply.github.com>"
     ],
-    "protectedNative": [
-        "passcode"
+    "keywords": [
+      "aqua medic",
+      "smartdrift",
+      "ecodrift",
+      "aquarium",
+      "pump"
     ],
-    "objects": [],
-    "instanceObjects": [
-        {
-            "_id": "info",
-            "type": "channel",
-            "common": {
-                "name": {
-                    "en": "Information",
-                    "de": "Informationen"
-                }
-            },
-            "native": {}
-        },
-        {
-            "_id": "info.connection",
-            "type": "state",
-            "common": {
-                "role": "indicator.connected",
-                "name": {
-                    "en": "Connected to the pump",
-                    "de": "Mit der Pumpe verbunden"
-                },
-                "type": "boolean",
-                "read": true,
-                "write": false,
-                "def": false
-            },
-            "native": {}
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "aquamedic-smartdrift.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/main/admin/aquamedic-smartdrift.png",
+    "readme": "https://github.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/blob/main/README.md",
+    "loglevel": "info",
+    "tier": 3,
+    "mode": "daemon",
+    "type": "household",
+    "compact": true,
+    "connectionType": "local",
+    "dataSource": "push",
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
+    ],
+    "messagebox": true,
+    "supportedMessages": {
+      "help": true,
+      "custom": true
+    }
+  },
+  "native": {
+    "host": "",
+    "port": 12416,
+    "passcode": "",
+    "feedFlow": 30,
+    "feedMinutes": 10,
+    "rinseFlow": 75,
+    "rinseMinutes": 15
+  },
+  "encryptedNative": [
+    "passcode"
+  ],
+  "protectedNative": [
+    "passcode"
+  ],
+  "objects": [],
+  "instanceObjects": [
+    {
+      "_id": "info",
+      "type": "channel",
+      "common": {
+        "name": {
+          "en": "Information",
+          "de": "Informationen"
         }
-    ]
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.connection",
+      "type": "state",
+      "common": {
+        "role": "indicator.connected",
+        "name": {
+          "en": "Connected to the pump",
+          "de": "Mit der Pumpe verbunden"
+        },
+        "type": "boolean",
+        "read": true,
+        "write": false,
+        "def": false
+      },
+      "native": {}
+    }
+  ]
 }

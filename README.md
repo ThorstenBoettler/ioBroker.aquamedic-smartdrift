@@ -199,8 +199,7 @@ do not let scripts switch the pump off without a limit you have checked.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-
-### **WORK IN PROGRESS**
+### 1.0.0 (2026-12-18)
 
 - (ThorstenBoettler) Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator
 - (ThorstenBoettler) Adapter with control, schedule, fault and program states, discovery and passcode fetching in the settings
