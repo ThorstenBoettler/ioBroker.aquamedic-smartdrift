@@ -122,6 +122,8 @@ Scripts use `schedule.slots`, which shows the schedule as a JSON list. Write a n
 - Entries must not overlap or cross midnight; split a night into two entries. The whole day is `00:00` to `24:00`.
 - The adapter checks the list before it sends anything. When something is wrong, the reason is in the log and the
   state shows the schedule of the pump again. `slot` is the place in the pump, the adapter assigns it by start time.
+- A `feed` entry stops the pump until the entry ends, also when `feedTime` is shorter (seen on a SmartDrift 7.1). So
+  make the entry as long as the feed pause.
 - The times follow the clock of the pump, which the adapter can neither read nor set.
 
 ### Programs
@@ -151,6 +153,10 @@ Found on a SmartDrift 7.1:
   limits before it sends them.
 - After a write the pump can report the old value once more before it stays at the new one. The adapter holds
   back a status that contradicts a write just confirmed for up to 1.5 s, so the states do not jump back.
+- The pump runs its schedule on time to the minute. `control.flow` follows the schedule then, `control.mode`,
+  `control.waveForm` and `control.frequency` keep the manual values; see `schedule.*` for what the pump does.
+- During `feed` and `off` in the schedule the pump stands still, but `control.flow` shows 30 % and `control.power`
+  stays on.
 
 ## Development
 
@@ -199,6 +205,10 @@ do not let scripts switch the pump off without a limit you have checked.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (ThorstenBoettler) `schedule.feedTime` shows the duration and `schedule.flow` 0 % during a feed pause of the schedule
+
 ### 1.0.0 (2026-12-18)
 
 - (ThorstenBoettler) Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator
