@@ -25,6 +25,7 @@
     "schedule_empty": "La tabla está vacía, no se escribió nada. Cargue primero el horario de la bomba o añada una fila.",
     "schedule_end_error": "Hora posterior al inicio, como máximo 23:59 (24:00 solo para todo el día)",
     "schedule_failed": "Error al escribir el horario: %s",
+    "schedule_gaps": "El horario de la bomba tiene huecos: ${data._scheduleGaps}. A esas horas la bomba se detiene mientras el horario está activo. Rellene los huecos con más filas.",
     "schedule_invalid": "El horario no fue escrito: %s",
     "schedule_not_connected": "El adaptador no está conectado a la bomba. No se leyó ni escribió nada.",
     "schedule_overlap": "Estas entradas se superponen: %s y %s. No se escribió nada.",

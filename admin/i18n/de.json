@@ -25,6 +25,7 @@
     "schedule_empty": "Die Tabelle ist leer, es wurde nichts geschrieben. Zuerst den Zeitplan der Pumpe laden oder eine Zeile hinzufügen.",
     "schedule_end_error": "Uhrzeit nach dem Start, höchstens 23:59 (24:00 nur für den ganzen Tag)",
     "schedule_failed": "Das Schreiben des Zeitplans ist fehlgeschlagen: %s",
+    "schedule_gaps": "Der Zeitplan in der Pumpe hat Lücken: ${data._scheduleGaps}. Zu diesen Zeiten steht die Pumpe, solange der Zeitplan läuft. Die Lücken mit weiteren Zeilen füllen.",
     "schedule_invalid": "Der Zeitplan wurde nicht geschrieben: %s",
     "schedule_not_connected": "Der Adapter ist nicht mit der Pumpe verbunden. Es wurde nichts gelesen oder geschrieben.",
     "schedule_overlap": "Diese Einträge überschneiden sich: %s und %s. Es wurde nichts geschrieben.",

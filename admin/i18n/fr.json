@@ -25,6 +25,7 @@
     "schedule_empty": "Le tableau est vide, rien n'a été écrit. Chargez d'abord le planning de la pompe ou ajoutez une ligne.",
     "schedule_end_error": "Heure après le début, au maximum 23:59 (24:00 uniquement pour toute la journée)",
     "schedule_failed": "Échec de l'écriture du planning : %s",
+    "schedule_gaps": "Le planning de la pompe a des trous : ${data._scheduleGaps}. À ces heures, la pompe est arrêtée tant que le planning est actif. Comblez les trous avec d'autres lignes.",
     "schedule_invalid": "Le planning n'a pas été écrit : %s",
     "schedule_not_connected": "L'adaptateur n'est pas connecté à la pompe. Rien n'a été lu ou écrit.",
     "schedule_overlap": "Ces entrées se chevauchent : %s et %s. Rien n'a été écrit.",

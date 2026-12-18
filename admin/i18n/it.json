@@ -25,6 +25,7 @@
     "schedule_empty": "La tabella è vuota, non è stato scritto nulla. Caricare prima il programma della pompa o aggiungere una riga.",
     "schedule_end_error": "Orario successivo all'inizio, massimo 23:59 (24:00 solo per l'intera giornata)",
     "schedule_failed": "Scrittura del programma non riuscita: %s",
+    "schedule_gaps": "Il programma nella pompa ha degli intervalli vuoti: ${data._scheduleGaps}. In questi orari la pompa resta ferma mentre il programma è attivo. Riempi gli intervalli con altre righe.",
     "schedule_invalid": "Il programma non è stato scritto: %s",
     "schedule_not_connected": "L'adattatore non è collegato alla pompa. Non è stato letto né scritto nulla.",
     "schedule_overlap": "Queste voci si sovrappongono: %s e %s. Non è stato scritto nulla.",

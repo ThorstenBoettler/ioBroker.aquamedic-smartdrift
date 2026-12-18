@@ -125,7 +125,7 @@ ioBroker.
 
 The easiest way to change it is the table in the tab *Schedule* of the instance settings: *Load from the pump*, change
 the rows, *Write to the pump*. The instance must be running and connected. The table belongs to the pump, not to the
-settings: saving the settings does not send it.
+settings: saving the settings does not send it. After loading and writing, the tab warns about times without an entry.
 
 Scripts use `schedule.slots`, which shows the schedule as a JSON list. Write a new list to replace the whole schedule,
 `[]` empties it:
@@ -237,6 +237,7 @@ do not let scripts switch the pump off without a limit you have checked.
 -->
 ### **WORK IN PROGRESS**
 
+- (ThorstenBoettler) The schedule table warns about gaps, because the pump stands still at times without an entry
 - (ThorstenBoettler) `schedule.feedTime` shows the duration and `schedule.flow` 0 % during a feed pause of the schedule
 
 ### 1.0.0 (2026-12-18)

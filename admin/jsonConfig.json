@@ -227,6 +227,19 @@
                     "lg": 4,
                     "xl": 4
                 },
+                "_scheduleGapsBox": {
+                    "type": "infoBox",
+                    "boxType": "warning",
+                    "closeable": false,
+                    "text": "schedule_gaps",
+                    "hidden": "!data._scheduleGaps",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "_scheduleTable0": {
                     "type": "panel",
                     "hidden": "data._scheduleTurn === 1",

@@ -25,6 +25,7 @@
     "schedule_empty": "Tabela jest pusta, nic nie zostało zapisane. Najpierw wczytaj harmonogram pompy lub dodaj wiersz.",
     "schedule_end_error": "Godzina po początku, najpóźniej 23:59 (24:00 tylko dla całego dnia)",
     "schedule_failed": "Zapisanie harmonogramu nie powiodło się: %s",
+    "schedule_gaps": "Harmonogram w pompie ma luki: ${data._scheduleGaps}. W tych godzinach pompa stoi, gdy harmonogram jest włączony. Wypełnij luki kolejnymi wierszami.",
     "schedule_invalid": "Harmonogram nie został zapisany: %s",
     "schedule_not_connected": "Adapter nie jest połączony z pompą. Nic nie zostało odczytane ani zapisane.",
     "schedule_overlap": "Te wpisy nakładają się: %s i %s. Nic nie zostało zapisane.",
