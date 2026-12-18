@@ -218,6 +218,7 @@ do not let scripts switch the pump off without a limit you have checked.
 - (ThorstenBoettler) All timers of the adapter run through ioBroker, so none is left when the instance stops
 - (ThorstenBoettler) The pump simulator and the read-only check of a pump are no longer part of the npm package; they stay in the repository
 - (ThorstenBoettler) The description of the adapter is translated into all languages of ioBroker
+- (ThorstenBoettler) New icon without the lettering of the manufacturer
 
 ### 1.1.0 (2026-12-18)
 
