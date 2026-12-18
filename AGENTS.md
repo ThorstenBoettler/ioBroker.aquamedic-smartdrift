@@ -21,8 +21,10 @@ Read this file completely before you change anything. ioBroker changes faster th
 | `lib/objects.js` | Object definitions and state values from a pump status |
 | `lib/schedule-table.js` | Schedule as table rows of the settings, answers of `loadSchedule` and `writeSchedule` |
 | `lib/help.js` | Answer of the `help` message |
-| `lib/simulator.js`, `bin/simulator.js` | Pump simulator for unit, integration and manual tests (no real pump needed) |
-| `bin/probe.js` | Read-only check of a real pump (`npm run probe -- <ip> [passcode] [--watch]`), writes nothing |
+| `tools/simulator.js`, `tools/simulator-cli.js` | Pump simulator for unit, integration and manual tests (no real pump needed) |
+| `tools/probe.js` | Read-only check of a real pump (`npm run probe -- <ip> [passcode] [--watch]`), writes nothing |
+| `tools/node-timers.js` | Timers of Node.js for the tools and tests; `lib/` never uses global timers, the adapter passes `this.setTimeout()` and the others |
+| `DEVELOPMENT.md` | Development notes (tests, simulator, probe), kept out of `README.md` |
 | `admin/jsonConfig.json` | Settings UI (jsonConfig), texts in `admin/i18n/<lang>.json` |
 | `admin/scheduleTable.jsonConfig.json` | Schedule table, included twice by `jsonConfig.json` (the reason is in `lib/schedule-table.js`) |
 | `test/` | Package tests and integration tests |
@@ -129,6 +131,8 @@ If the user asks for support of a device or a service, check first whether an io
 ### Tests
 
 - Unit tests are `*.test.js` files next to the code (Mocha, Chai and Sinon from `@iobroker/testing`). Add tests for new logic.
+- `npm run test:unit` runs the unit tests. The CI runs only this script for them, so keep its name.
+- `tools/` holds the simulator and the probe tool. It is not in the npm package and the repository checker does not scan it; code in `lib/` and `main.js` must not use global timers or `process.exit()`.
 - `test/integration.js` uses `@iobroker/testing` to start the adapter in a real js-controller; add checks for new features there when it is practical.
 - Tests never call real cloud services with real credentials: mock the network.
 

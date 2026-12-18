@@ -1,6 +1,6 @@
 const path = require('path');
 const { tests } = require('@iobroker/testing');
-const { PumpSimulator } = require('../lib/simulator');
+const { PumpSimulator } = require('../tools/simulator');
 
 const NS = 'aquamedic-smartdrift.0';
 

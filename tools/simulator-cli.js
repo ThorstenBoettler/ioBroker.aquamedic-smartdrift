@@ -4,14 +4,14 @@
 /*
  * Simulated SmartDrift pump on the local network, for trying the adapter without hardware.
  *
- *   node bin/simulator.js [--port 12416] [--udp-port 12414] [--host 0.0.0.0]
+ *   node tools/simulator-cli.js [--port 12416] [--udp-port 12414] [--host 0.0.0.0]
  *                         [--passcode SIMULATOR1] [--no-binding] [--minute-ms 60000] [--verbose]
  *
  * Commands on stdin: see "help".
  */
 
 const readline = require('node:readline');
-const { PumpSimulator } = require('../lib/simulator');
+const { PumpSimulator } = require('./simulator');
 const pr = require('../lib/protocol');
 
 /** @param {string[]} argv */
@@ -53,7 +53,7 @@ async function main() {
     const args = parseArgs(process.argv.slice(2));
     if (args.help || args.h) {
         console.log(
-            'node bin/simulator.js [--port 12416] [--udp-port 12414|off] [--host 0.0.0.0] [--passcode SIMULATOR1] [--no-binding] [--minute-ms 60000] [--verbose]',
+            'node tools/simulator-cli.js [--port 12416] [--udp-port 12414|off] [--host 0.0.0.0] [--passcode SIMULATOR1] [--no-binding] [--minute-ms 60000] [--verbose]',
         );
         console.log(HELP);
         return;

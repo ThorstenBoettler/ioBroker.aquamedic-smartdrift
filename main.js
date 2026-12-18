@@ -38,6 +38,17 @@ class AquamedicSmartdrift extends utils.Adapter {
         this.client = null;
         /** @type {ProgramRunner | null} */
         this.programs = null;
+        /**
+         * Timers of the adapter for the client and the programs: js-controller clears them when the instance stops.
+         *
+         * @type {import('./lib/client').Timers}
+         */
+        this.pumpTimers = {
+            setTimeout: (cb, ms) => this.setTimeout(cb, ms),
+            clearTimeout: handle => this.clearTimeout(/** @type {ioBroker.Timeout} */ (handle)),
+            setInterval: (cb, ms) => this.setInterval(cb, ms),
+            clearInterval: handle => this.clearInterval(/** @type {ioBroker.Interval} */ (handle)),
+        };
         this.on('ready', this.onReady.bind(this));
         this.on('stateChange', this.onStateChange.bind(this));
         this.on('message', this.onMessage.bind(this));
@@ -60,11 +71,21 @@ class AquamedicSmartdrift extends utils.Adapter {
         }
         const port = bounded(this.config.port, pr.TCP_PORT, 1, 65535);
 
-        const client = new PumpClient({ host, port, passcode: this.config.passcode || '', log: this.log });
+        const client = new PumpClient({
+            host,
+            port,
+            passcode: this.config.passcode || '',
+            log: this.log,
+            timers: this.pumpTimers,
+        });
         this.client = client;
         client.on('connection', connected => this.onConnection(connected));
         client.on('info', info => void this.onInfo(info));
-        client.on('passcode', passcode => void this.storePasscode(passcode));
+        client.on('passcode', passcode =>
+            this.storePasscode(passcode).catch(err =>
+                this.log.warn(`Could not store the passcode in the instance settings: ${err.message}`),
+            ),
+        );
         client.on('status', status => void this.onStatus(status));
 
         const programs = new ProgramRunner({
@@ -96,10 +117,7 @@ class AquamedicSmartdrift extends utils.Adapter {
                     await this.setState('programs.saved', rec ? JSON.stringify(rec) : '', true);
                 },
             },
-            timers: {
-                setTimeout: (cb, ms) => this.setTimeout(cb, ms),
-                clearTimeout: handle => this.clearTimeout(/** @type {ioBroker.Timeout} */ (handle)),
-            },
+            timers: this.pumpTimers,
         });
         this.programs = programs;
         programs.on('change', rec => void this.onProgramChange(rec));
@@ -138,7 +156,9 @@ class AquamedicSmartdrift extends utils.Adapter {
      * @param {boolean} connected connection state of the pump
      */
     onConnection(connected) {
-        void this.setState('info.connection', connected, true);
+        this.setState('info.connection', connected, true).catch(err =>
+            this.log.debug(`Could not set info.connection: ${err.message}`),
+        );
         if (!connected) {
             this.log.debug('pump disconnected');
         }
@@ -148,9 +168,13 @@ class AquamedicSmartdrift extends utils.Adapter {
      * @param {{module: string, firmware: string, productKey: string}} info module info
      */
     async onInfo(info) {
-        await this.setStateChangedAsync('info.module', info.module, true);
-        await this.setStateChangedAsync('info.firmware', info.firmware, true);
-        await this.setStateChangedAsync('info.productKey', info.productKey, true);
+        try {
+            await this.setStateChangedAsync('info.module', info.module, true);
+            await this.setStateChangedAsync('info.firmware', info.firmware, true);
+            await this.setStateChangedAsync('info.productKey', info.productKey, true);
+        } catch (err) {
+            this.log.warn(`Could not update the module info: ${err.message}`);
+        }
     }
 
     /**
@@ -323,7 +347,7 @@ class AquamedicSmartdrift extends utils.Adapter {
                     respond({ help: HELP, commands: COMMANDS });
                     break;
                 case 'discover': {
-                    const found = await discover({ timeout: 3000 });
+                    const found = await discover({ timeout: 3000, timers: this.pumpTimers });
                     respond(
                         found.map(d => ({
                             value: d.host,
@@ -344,6 +368,7 @@ class AquamedicSmartdrift extends utils.Adapter {
                             port: bounded(msg.port, pr.TCP_PORT, 1, 65535),
                             passcode: typeof msg.passcode === 'string' ? msg.passcode : '',
                             timeout: 8000,
+                            timers: this.pumpTimers,
                         });
                         const status = res.status
                             ? `pump ${res.status.power ? 'on' : 'off'}, ${pr.WAVE_MODES[res.status.mode]}, flow ${res.status.flow} %`
@@ -395,7 +420,9 @@ class AquamedicSmartdrift extends utils.Adapter {
                 this.client.removeAllListeners();
                 this.client.stop();
             }
-            void this.setState('info.connection', false, true);
+            this.setState('info.connection', false, true).catch(() => {
+                // the database may be gone already while the instance stops
+            });
         } catch (error) {
             this.log.error(`Error during unloading: ${error.message}`);
         } finally {
