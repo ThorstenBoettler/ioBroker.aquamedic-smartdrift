@@ -235,7 +235,7 @@ do not let scripts switch the pump off without a limit you have checked.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.1.0 (2026-12-18)
 
 - (ThorstenBoettler) The schedule table warns about gaps, because the pump stands still at times without an entry
 - (ThorstenBoettler) `schedule.feedTime` shows the duration and `schedule.flow` 0 % during a feed pause of the schedule

@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "aquamedic-smartdrift",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "news": {
+      "1.1.0": {
+        "en": "The schedule table warns about gaps, because the pump stands still at times without an entry\n`schedule.feedTime` shows the duration and `schedule.flow` 0 % during a feed pause of the schedule",
+        "de": "Die Zeitplan-Tabelle warnt vor Lücken, weil die Pumpe zu Zeiten ohne Eintrag stillsteht\nWährend einer Futterpause des Zeitplans zeigt `schedule.feedTime` die Dauer und `schedule.flow` 0 %",
+        "ru": "Таблица расписания предупреждает о промежутках, так как насос стоит в то время, для которого нет записи\nВо время паузы на кормление по расписанию `schedule.feedTime` показывает длительность, а `schedule.flow` — 0 %",
+        "pt": "A tabela de programação avisa sobre lacunas, porque a bomba fica parada nos horários sem entrada\nDurante uma pausa para alimentação da programação, `schedule.feedTime` mostra a duração e `schedule.flow` 0 %",
+        "nl": "De schematabel waarschuwt voor gaten, omdat de pomp stilstaat op tijden zonder invoer\nTijdens een voerpauze van het schema toont `schedule.feedTime` de duur en `schedule.flow` 0 %",
+        "fr": "Le tableau du planning signale les trous, car la pompe est à l'arrêt aux heures sans entrée\nPendant une pause de nourrissage du planning, `schedule.feedTime` indique la durée et `schedule.flow` 0 %",
+        "it": "La tabella del programma orario avvisa delle lacune, perché la pompa resta ferma negli orari senza voce\nDurante una pausa alimentazione del programma orario `schedule.feedTime` mostra la durata e `schedule.flow` 0 %",
+        "es": "La tabla del horario avisa de los huecos, porque la bomba se queda parada en las horas sin entrada\nDurante una pausa de alimentación del horario, `schedule.feedTime` muestra la duración y `schedule.flow` 0 %",
+        "pl": "Tabela harmonogramu ostrzega o lukach, ponieważ pompa stoi w czasie bez wpisu\nPodczas przerwy na karmienie w harmonogramie `schedule.feedTime` pokazuje czas trwania, a `schedule.flow` 0 %",
+        "uk": "Таблиця розкладу попереджає про проміжки, бо насос стоїть у час, для якого немає запису\nПід час паузи на годування за розкладом `schedule.feedTime` показує тривалість, а `schedule.flow` — 0 %",
+        "zh-cn": "时间表表格会对空档发出警告，因为在没有条目的时间段水泵会停止运行\n在时间表的喂食暂停期间，`schedule.feedTime` 显示时长，`schedule.flow` 显示 0 %"
+      },
       "1.0.0": {
         "en": "Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator\nAdapter with control, schedule, fault and program states, discovery and passcode fetching in the settings\nFeed and rinse programs that bring back the values from before, also after a restart\nThe schedule of the pump can be edited as a table in the settings or written as JSON in `schedule.slots`\nFlow starts at 30 % and frequency at 5 %, the limits of the pump; lower values are raised\nStates no longer jump back for a moment when the pump reports the old value once more after a write\nThe settings are translated into all languages of ioBroker",
         "de": "Protokollmodul aus aquamedic-local übernommen, Verbindung mit automatischem Neuaufbau und Warteschlange für Schreibbefehle, Pumpensimulator\nAdapter mit Datenpunkten für Steuerung, Zeitplan, Störungen und Programme, Pumpensuche und Abruf des Passcodes in den Einstellungen\nFütter- und Spülprogramm, die danach die vorherigen Werte wiederherstellen, auch nach einem Neustart\nDer Zeitplan der Pumpe kann als Tabelle in den Einstellungen bearbeitet oder als JSON in `schedule.slots` geschrieben werden\nDie Strömung beginnt bei 30 % und die Frequenz bei 5 %, den Grenzen der Pumpe; niedrigere Werte werden angehoben\nDatenpunkte springen nicht mehr kurz zurück, wenn die Pumpe nach dem Schreiben noch einmal den alten Wert meldet\nDie Einstellungen sind in alle Sprachen von ioBroker übersetzt",
