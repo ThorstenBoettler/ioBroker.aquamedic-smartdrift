@@ -37,16 +37,20 @@ compared with what the pump and its controller did.
 | Passcode, login, module info, status | works, the values match the pump |
 | Connection | stayed up overnight, after the Wi-Fi was set up as described [below](#the-adapter-does-not-connect) |
 | Power, wave form, feed pause of the pump | work |
-| Flow, frequency, change between constant flow and classic wave | work, the pump confirms a write in less than 0.5 s |
+| Flow, frequency, constant flow, classic, sine and random wave | work, the pump confirms a write in less than 0.5 s |
 | Write the schedule, read it back | identical, also while the schedule runs |
 | Schedule table of the settings: load, change, write | works, the pump stored the changed schedule |
 | Run the schedule: sine, random with cross-flow, feed, off, constant | every change on time to the minute, the pump did what the entry says |
 | Clock of the pump | right to the second, local time |
 | Feed program, ended early | constant 30 %, then back to the values from before |
 | Rinse program, ended by itself | constant 75 % for 15 min, then back to the values from before |
+| Feed program while the schedule runs | switches the schedule off and on again afterwards |
+| Restart of the adapter during the feed program | the program goes on and brings back the schedule |
+| Pump without power for a short time | the adapter reconnects by itself; schedule and clock of the pump are still right |
+| Fault messages | undervoltage, reported while the pump lost its power |
 
-Not tested on a real pump, only with the simulator: linkage (needs a second pump), fault messages, a program that
-starts while the schedule runs, and sine and random wave outside the schedule.
+Not tested on a real pump, only with the simulator: linkage (needs a second pump), the other fault messages, and a
+program that ends while the adapter is stopped.
 
 ## How it works
 
@@ -142,6 +146,9 @@ Scripts use `schedule.slots`, which shows the schedule as a JSON list. Write a n
 - Entries must not overlap or cross midnight; split a night into two entries. The whole day is `00:00` to `24:00`.
 - The adapter checks the list before it sends anything. When something is wrong, the reason is in the log and the
   state shows the schedule of the pump again. `slot` is the place in the pump, the adapter assigns it by start time.
+- **The pump stands still at times without an entry** (seen on a SmartDrift 7.1). Let the entries follow each other
+  without gaps. The last entry ends at 23:59 at the latest; whether the pump stops for the minute until midnight is
+  not checked.
 - A `feed` entry stops the pump until the entry ends, also when `feedTime` is shorter (seen on a SmartDrift 7.1). So
   make the entry as long as the feed pause.
 - The times follow the clock of the pump, which the adapter can neither read nor set.
@@ -178,7 +185,7 @@ Found on a SmartDrift 7.1:
   back a status that contradicts a write just confirmed for up to 1.5 s, so the states do not jump back.
 - The pump runs its schedule on time to the minute. `control.flow` follows the schedule then, `control.mode`,
   `control.waveForm` and `control.frequency` keep the manual values; see `schedule.*` for what the pump does.
-- During `feed` and `off` in the schedule the pump stands still, but `control.flow` shows 30 % and `control.power`
+- During `feed`, `off` and gaps in the schedule the pump stands still, but `control.flow` shows 30 % and `control.power`
   stays on.
 
 ## Development
