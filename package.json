@@ -1,6 +1,6 @@
 {
   "name": "iobroker.aquamedic-smartdrift",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Local control of an Aqua Medic SmartDrift pump over the LAN, without cloud or app account",
   "author": {
     "name": "ThorstenBoettler",

@@ -213,7 +213,7 @@ do not let scripts switch the pump off without a limit you have checked.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.1.1 (2026-12-18)
 
 - (ThorstenBoettler) All timers of the adapter run through ioBroker, so none is left when the instance stops
 - (ThorstenBoettler) The pump simulator and the read-only check of a pump are no longer part of the npm package; they stay in the repository

@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "aquamedic-smartdrift",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "news": {
+      "1.1.1": {
+        "en": "All timers of the adapter run through ioBroker, so none is left when the instance stops\nThe pump simulator and the read-only check of a pump are no longer part of the npm package; they stay in the repository\nThe description of the adapter is translated into all languages of ioBroker\nNew icon without the lettering of the manufacturer",
+        "de": "Alle Timer des Adapters laufen über ioBroker, damit keiner übrig bleibt, wenn die Instanz stoppt\nDer Pumpensimulator und die reine Leseprüfung einer Pumpe sind nicht mehr Teil des npm-Pakets; sie bleiben im Repository\nDie Beschreibung des Adapters ist in alle Sprachen von ioBroker übersetzt\nNeues Icon ohne den Schriftzug des Herstellers",
+        "ru": "Все таймеры адаптера работают через ioBroker, поэтому после остановки экземпляра ни один не остаётся\nСимулятор насоса и проверка насоса только на чтение больше не входят в пакет npm; они остаются в репозитории\nОписание адаптера переведено на все языки ioBroker\nНовый значок без надписи производителя",
+        "pt": "Todos os temporizadores do adaptador passam pelo ioBroker, assim nenhum fica ativo quando a instância para\nO simulador da bomba e a verificação somente leitura de uma bomba já não fazem parte do pacote npm; continuam no repositório\nA descrição do adaptador está traduzida para todos os idiomas do ioBroker\nNovo ícone sem o letreiro do fabricante",
+        "nl": "Alle timers van de adapter lopen via ioBroker, zodat er geen overblijft wanneer de instantie stopt\nDe pompsimulator en de alleen-lezen controle van een pomp maken geen deel meer uit van het npm-pakket; ze blijven in de repository\nDe beschrijving van de adapter is vertaald in alle talen van ioBroker\nNieuw pictogram zonder het opschrift van de fabrikant",
+        "fr": "Tous les minuteurs de l'adaptateur passent par ioBroker, il n'en reste donc aucun quand l'instance s'arrête\nLe simulateur de pompe et la vérification en lecture seule d'une pompe ne font plus partie du paquet npm ; ils restent dans le dépôt\nLa description de l'adaptateur est traduite dans toutes les langues d'ioBroker\nNouvelle icône sans le lettrage du fabricant",
+        "it": "Tutti i timer dell'adattatore passano per ioBroker, così non ne resta nessuno quando l'istanza si ferma\nIl simulatore della pompa e il controllo in sola lettura di una pompa non fanno più parte del pacchetto npm; restano nel repository\nLa descrizione dell'adattatore è tradotta in tutte le lingue di ioBroker\nNuova icona senza la scritta del produttore",
+        "es": "Todos los temporizadores del adaptador pasan por ioBroker, así no queda ninguno cuando la instancia se detiene\nEl simulador de la bomba y la comprobación de solo lectura de una bomba ya no forman parte del paquete npm; siguen en el repositorio\nLa descripción del adaptador está traducida a todos los idiomas de ioBroker\nNuevo icono sin el rótulo del fabricante",
+        "pl": "Wszystkie timery adaptera działają przez ioBroker, więc żaden nie zostaje po zatrzymaniu instancji\nSymulator pompy i sprawdzanie pompy tylko do odczytu nie są już częścią pakietu npm; pozostają w repozytorium\nOpis adaptera jest przetłumaczony na wszystkie języki ioBroker\nNowa ikona bez napisu producenta",
+        "uk": "Усі таймери адаптера працюють через ioBroker, тож після зупинки екземпляра жоден не залишається\nСимулятор насоса та перевірка насоса лише на читання більше не входять до пакета npm; вони залишаються в репозиторії\nОпис адаптера перекладено всіма мовами ioBroker\nНова іконка без напису виробника",
+        "zh-cn": "适配器的所有定时器都通过 ioBroker 运行，因此实例停止后不会残留任何定时器\n水泵模拟器和只读的水泵检查工具不再包含在 npm 包中；它们保留在代码仓库里\n适配器的描述已翻译成 ioBroker 的所有语言\n新图标，不含制造商的字样"
+      },
       "1.1.0": {
         "en": "The schedule table warns about gaps, because the pump stands still at times without an entry\n`schedule.feedTime` shows the duration and `schedule.flow` 0 % during a feed pause of the schedule",
         "de": "Die Zeitplan-Tabelle warnt vor Lücken, weil die Pumpe zu Zeiten ohne Eintrag stillsteht\nWährend einer Futterpause des Zeitplans zeigt `schedule.feedTime` die Dauer und `schedule.flow` 0 %",
