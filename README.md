@@ -13,20 +13,39 @@ network, without cloud, app account or 0-10 V cable. The Aqua Medic app keeps wo
 > "SmartDrift" and "EcoDrift" are product names of the manufacturer and are used only to say which devices
 > this adapter talks to.
 
-**Status: in development, first tests on a real SmartDrift 7.1 done.** Login, module info, status
-and the writes of power, flow, frequency, wave mode, wave form and feed pause work on the pump. It also stores
-a written schedule. Everything else, such as running the schedule and linkage, is tested only against the pump
-simulator included in this repository.
+**Status: tested on a real SmartDrift 7.1.** Control, schedule, feed and rinse program work on the pump, see
+[Tests on a real pump](#tests-on-a-real-pump) for the details and for what is tested only with the pump simulator
+included in this repository.
 
 ## Supported devices
 
 | Device | Status |
 |---|---|
-| SmartDrift x.1 | target device; first tests done on a SmartDrift 7.1 (Wi-Fi module firmware 04020B25) |
+| SmartDrift x.1 | target device; tested on a SmartDrift 7.1 (Wi-Fi module firmware 04020B25) |
 | EcoDrift x.3 | same product key and protocol; the protocol was confirmed on EcoDrift 4.3 and 8.3 (Wi-Fi module 04020B25) by [aquamedic-local](https://github.com/patrickk88/aquamedic-local) |
 
 SmartDrift x.1 and EcoDrift x.3 share the Gizwits product key `63632f4902094055ab3fd994c0d612fa`. For
 other product keys the adapter reads the pump but never writes.
+
+### Tests on a real pump
+
+Done on 2026-12-17 and 2026-12-18 on a SmartDrift 7.1 in a running aquarium. The values the pump reported were
+compared with what the pump and its controller did.
+
+| Tested | Result |
+|---|---|
+| Passcode, login, module info, status | works, the values match the pump |
+| Connection | stayed up overnight, after the Wi-Fi was set up as described [below](#the-adapter-does-not-connect) |
+| Power, wave form, feed pause of the pump | work |
+| Flow, frequency, change between constant flow and classic wave | work, the pump confirms a write in less than 0.5 s |
+| Write the schedule, read it back | identical, also while the schedule runs |
+| Run the schedule: sine, random with cross-flow, feed, off, constant | every change on time to the minute, the pump did what the entry says |
+| Clock of the pump | right to the second, local time |
+| Feed program, ended early | constant 30 %, then back to the values from before |
+| Rinse program, ended by itself | constant 75 % for 15 min, then back to the values from before |
+
+Not tested on a real pump, only with the simulator: linkage (needs a second pump), fault messages, the schedule table
+of the settings, a program that starts while the schedule runs, and sine and random wave outside the schedule.
 
 ## How it works
 
@@ -116,7 +135,7 @@ Scripts use `schedule.slots`, which shows the schedule as a JSON list. Write a n
 ]
 ```
 
-- `mode`: `classic`, `sine`, `random`, `constant`, `feed` (feed pause) or `off` (meant to stop the pump).
+- `mode`: `classic`, `sine`, `random`, `constant`, `feed` (feed pause) or `off` (stops the pump).
 - Wave modes need `flow` (30-100 %). `frequency` (5-100 %, default 100) and `waveForm` (`pulse` or `crossflow`,
   default `pulse`) are optional. `feed` needs `feedTime` (1-60 min).
 - Entries must not overlap or cross midnight; split a night into two entries. The whole day is `00:00` to `24:00`.
@@ -127,6 +146,9 @@ Scripts use `schedule.slots`, which shows the schedule as a JSON list. Write a n
 - The times follow the clock of the pump, which the adapter can neither read nor set.
 
 ### Programs
+
+`programs.feed` keeps the water moving gently while the animals are fed. Do not mix it up with `control.feed`, the
+pump's own feed pause, which stops the pump completely.
 
 A program switches off the pump's schedule and its feed pause, switches the pump on and runs it constant
 at the configured flow. When the time is over (or the program state is set to false), the values from
