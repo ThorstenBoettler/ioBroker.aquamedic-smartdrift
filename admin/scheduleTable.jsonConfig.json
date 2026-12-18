@@ -1,0 +1,120 @@
+{
+    "items": {
+        "_schedule": {
+            "type": "table",
+            "label": "Schedule",
+            "doNotSave": true,
+            "newLine": true,
+            "xs": 12,
+            "sm": 12,
+            "md": 12,
+            "lg": 12,
+            "xl": 12,
+            "items": [
+                {
+                    "type": "text",
+                    "attr": "start",
+                    "title": "Start time",
+                    "width": "12%",
+                    "maxLength": 5,
+                    "noClearButton": true,
+                    "default": "00:00",
+                    "validator": "/^([01]?\\d|2[0-3]):[0-5]\\d$/.test(data.start)",
+                    "validatorErrorText": "schedule_time_error"
+                },
+                {
+                    "type": "text",
+                    "attr": "end",
+                    "title": "End time",
+                    "width": "12%",
+                    "maxLength": 5,
+                    "noClearButton": true,
+                    "default": "23:59",
+                    "validator": "/^(([01]?\\d|2[0-3]):[0-5]\\d|24:00)$/.test(data.end) && ('0' + data.end).slice(-5) > ('0' + data.start).slice(-5)",
+                    "validatorErrorText": "schedule_end_error"
+                },
+                {
+                    "type": "select",
+                    "attr": "mode",
+                    "title": "Mode",
+                    "width": "20%",
+                    "default": "constant",
+                    "options": [
+                        {
+                            "label": "Constant flow",
+                            "value": "constant"
+                        },
+                        {
+                            "label": "Classic wave",
+                            "value": "classic"
+                        },
+                        {
+                            "label": "Sine wave",
+                            "value": "sine"
+                        },
+                        {
+                            "label": "Random wave",
+                            "value": "random"
+                        },
+                        {
+                            "label": "Feed pause",
+                            "value": "feed"
+                        },
+                        {
+                            "label": "Pump off",
+                            "value": "off"
+                        }
+                    ]
+                },
+                {
+                    "type": "number",
+                    "attr": "flow",
+                    "title": "Flow (%)",
+                    "width": "13%",
+                    "min": 30,
+                    "max": 100,
+                    "default": 50,
+                    "hidden": "data.mode === 'feed' || data.mode === 'off'"
+                },
+                {
+                    "type": "number",
+                    "attr": "frequency",
+                    "title": "Frequency (%)",
+                    "width": "13%",
+                    "min": 5,
+                    "max": 100,
+                    "default": 100,
+                    "hidden": "data.mode === 'feed' || data.mode === 'off' || data.mode === 'constant'"
+                },
+                {
+                    "type": "select",
+                    "attr": "waveForm",
+                    "title": "Wave form",
+                    "width": "17%",
+                    "default": "pulse",
+                    "hidden": "data.mode === 'feed' || data.mode === 'off' || data.mode === 'constant'",
+                    "options": [
+                        {
+                            "label": "Pulse",
+                            "value": "pulse"
+                        },
+                        {
+                            "label": "Cross-flow",
+                            "value": "crossflow"
+                        }
+                    ]
+                },
+                {
+                    "type": "number",
+                    "attr": "feedTime",
+                    "title": "Feed pause (min)",
+                    "width": "13%",
+                    "min": 1,
+                    "max": 60,
+                    "default": 10,
+                    "hidden": "data.mode !== 'feed'"
+                }
+            ]
+        }
+    }
+}

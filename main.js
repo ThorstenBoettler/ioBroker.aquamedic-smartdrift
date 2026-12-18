@@ -12,6 +12,7 @@ const { PumpClient, probe, discover } = require('./lib/client');
 const { ProgramRunner, PROGRAM_NAMES } = require('./lib/programs');
 const { OBJECTS, CONTROL_KEYS, statesFromStatus } = require('./lib/objects');
 const { COMMANDS, HELP } = require('./lib/help');
+const { tableValues, scheduleFromRows, errorAnswer } = require('./lib/schedule-table');
 
 /**
  * @param {unknown} value config value
@@ -269,6 +270,37 @@ class AquamedicSmartdrift extends utils.Adapter {
     }
 
     /**
+     * The table of the settings page: load the schedule of the pump or write the rows into the pump.
+     *
+     * @param {Record<string, unknown>} msg `schedule` = rows to write, missing to load only; `turn` see tableValues()
+     * @returns {Promise<Record<string, unknown>>} answer for the settings page
+     */
+    async scheduleTable({ schedule: rows, turn }) {
+        const client = this.client;
+        if (!client || !client.status || !client.statusValid) {
+            return { error: 'notConnected' };
+        }
+        if (rows === undefined) {
+            return { native: tableValues(client.status.schedule, turn) };
+        }
+        if (Array.isArray(rows) && !rows.length) {
+            return { error: 'empty' }; // most likely not loaded yet
+        }
+        try {
+            const res = await client.write({ schedule: scheduleFromRows(rows) });
+            const native = tableValues(res.status.schedule, turn);
+            if (!res.confirmed) {
+                this.log.warn('schedule: the pump reports another schedule than the one written');
+                return { native, result: 'different' };
+            }
+            return { native, result: res.status.timer ? 'written' : 'writtenTimerOff' };
+        } catch (err) {
+            this.log.warn(`schedule: ${err.message}`);
+            return errorAnswer(err);
+        }
+    }
+
+    /**
      * Messages from the settings page and from scripts.
      *
      * @param {ioBroker.Message} obj message
@@ -335,6 +367,12 @@ class AquamedicSmartdrift extends utils.Adapter {
                     }
                     break;
                 }
+                case 'loadSchedule':
+                    respond(await this.scheduleTable({ turn: msg.turn }));
+                    break;
+                case 'writeSchedule':
+                    respond(await this.scheduleTable({ turn: msg.turn, schedule: msg.schedule ?? [] }));
+                    break;
                 default:
                     respond({ error: `Unknown command: ${obj.command}` });
             }

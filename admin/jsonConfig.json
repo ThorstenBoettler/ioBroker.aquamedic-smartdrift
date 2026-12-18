@@ -160,6 +160,96 @@
                     "xl": 2
                 }
             }
+        },
+        "_scheduleTab": {
+            "type": "panel",
+            "label": "Schedule",
+            "items": {
+                "_scheduleIntro": {
+                    "type": "staticText",
+                    "text": "schedule_intro",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "_loadSchedule": {
+                    "type": "sendTo",
+                    "command": "loadSchedule",
+                    "label": "Load from the pump",
+                    "jsonData": "{\"turn\": ${data._scheduleTurn || 0}}",
+                    "useNative": true,
+                    "showProcess": true,
+                    "variant": "outlined",
+                    "icon": "search",
+                    "error": {
+                        "notConnected": "schedule_not_connected"
+                    },
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_writeSchedule": {
+                    "type": "sendTo",
+                    "command": "writeSchedule",
+                    "label": "Write to the pump",
+                    "jsonData": "{\"turn\": ${data._scheduleTurn || 0}, \"schedule\": ${JSON.stringify(data._schedule || [])}}",
+                    "useNative": true,
+                    "showProcess": true,
+                    "variant": "contained",
+                    "icon": "send",
+                    "confirm": {
+                        "title": "Write to the pump",
+                        "text": "schedule_confirm",
+                        "ok": "Write to the pump",
+                        "type": "warning"
+                    },
+                    "result": {
+                        "written": "schedule_written",
+                        "writtenTimerOff": "schedule_written_timer_off",
+                        "different": "schedule_different"
+                    },
+                    "error": {
+                        "notConnected": "schedule_not_connected",
+                        "empty": "schedule_empty",
+                        "overlap": "schedule_overlap",
+                        "invalid": "schedule_invalid",
+                        "failed": "schedule_failed"
+                    },
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "_scheduleTable0": {
+                    "type": "panel",
+                    "hidden": "data._scheduleTurn === 1",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
+                    "#include": "scheduleTable.jsonConfig.json"
+                },
+                "_scheduleTable1": {
+                    "type": "panel",
+                    "hidden": "data._scheduleTurn !== 1",
+                    "newLine": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12,
+                    "#include": "scheduleTable.jsonConfig.json"
+                }
+            }
         }
     }
 }
