@@ -19,10 +19,12 @@ Read this file completely before you change anything. ioBroker changes faster th
 | `lib/client.js` | `PumpClient`: connection, ping watchdog, reconnect, write queue; `probe()`, `discover()` |
 | `lib/programs.js` | Feed and rinse programs, values from before stored in `programs.saved` |
 | `lib/objects.js` | Object definitions and state values from a pump status |
+| `lib/schedule-table.js` | Schedule as table rows of the settings, answers of `loadSchedule` and `writeSchedule` |
 | `lib/help.js` | Answer of the `help` message |
 | `lib/simulator.js`, `bin/simulator.js` | Pump simulator for unit, integration and manual tests (no real pump needed) |
 | `bin/probe.js` | Read-only check of a real pump (`npm run probe -- <ip> [passcode] [--watch]`), writes nothing |
 | `admin/jsonConfig.json` | Settings UI (jsonConfig), texts in `admin/i18n/<lang>.json` |
+| `admin/scheduleTable.jsonConfig.json` | Schedule table, included twice by `jsonConfig.json` (the reason is in `lib/schedule-table.js`) |
 | `test/` | Package tests and integration tests |
 | `.github/workflows/test-and-release.yml` | CI: checks, tests on all supported Node.js versions and OSes, release to npm |
 

@@ -160,6 +160,38 @@ tests.integration(path.join(__dirname, '..'), {
                 }
             });
 
+            it('loads and writes the schedule for the table of the settings', async function () {
+                this.timeout(30000);
+                const ask = (/** @type {string} */ command, /** @type {object} */ message) =>
+                    new Promise(resolve => harness.sendTo(NS, command, message, resolve));
+                const loaded = await ask('loadSchedule', { turn: 0 });
+                const rows = loaded.native._schedule;
+                if (rows.length !== sim.status.schedule.length || loaded.native._scheduleTurn !== 1) {
+                    throw new Error(`loadSchedule: ${JSON.stringify(loaded)}`);
+                }
+                const pump = JSON.stringify(sim.status.schedule);
+                for (const [schedule, error] of [
+                    [[], 'empty'],
+                    [[...rows, ...rows], 'overlap'],
+                    [[{ ...rows[0], start: '' }], 'invalid'],
+                ]) {
+                    const answer = await ask('writeSchedule', { turn: 1, schedule });
+                    if (answer.error !== error || JSON.stringify(sim.status.schedule) !== pump) {
+                        throw new Error(`writeSchedule, ${error} expected: ${JSON.stringify(answer)}`);
+                    }
+                }
+                const feed = { start: '07:00', end: '7:10', mode: 'feed', feedTime: 10, flow: null };
+                const written = await ask('writeSchedule', { turn: 1, schedule: [...rows, feed] });
+                const first = sim.status.schedule[0];
+                if (written.result !== 'writtenTimerOff' || first.mode !== 'feed' || first.end !== '07:10') {
+                    throw new Error(`writeSchedule: ${JSON.stringify(written)}, simulator ${JSON.stringify(first)}`);
+                }
+                if (written.native._schedule[0].start !== '07:00' || written.native._scheduleTurn !== 0) {
+                    throw new Error(`rows after writing: ${JSON.stringify(written.native)}`);
+                }
+                await waitForState(harness, 'schedule.slots', s => s.ack && String(s.val).includes('feed'));
+            });
+
             it('marks the connection as lost when the pump disappears', async function () {
                 this.timeout(30000);
                 sim.dropConnections();

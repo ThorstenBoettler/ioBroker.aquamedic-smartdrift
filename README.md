@@ -97,7 +97,14 @@ Write `control.*` with `ack: false`; the adapter sets `ack: true` with the value
 ### Schedule
 
 The pump stores a schedule of up to 48 entries and runs it by itself while `control.timer` is on, also without
-ioBroker. `schedule.slots` shows it as a JSON list. Write a new list to replace the whole schedule, `[]` empties it:
+ioBroker.
+
+The easiest way to change it is the table in the tab *Schedule* of the instance settings: *Load from the pump*, change
+the rows, *Write to the pump*. The instance must be running and connected. The table belongs to the pump, not to the
+settings: saving the settings does not send it.
+
+Scripts use `schedule.slots`, which shows the schedule as a JSON list. Write a new list to replace the whole schedule,
+`[]` empties it:
 
 ```json
 [
@@ -198,7 +205,7 @@ do not let scripts switch the pump off without a limit you have checked.
 - (ThorstenBoettler) Protocol module ported from aquamedic-local, connection client with reconnect and write queue, pump simulator
 - (ThorstenBoettler) Adapter with control, schedule, fault and program states, discovery and passcode fetching in the settings
 - (ThorstenBoettler) Feed and rinse programs that bring back the values from before, also after a restart
-- (ThorstenBoettler) The schedule of the pump can be written as JSON in `schedule.slots`
+- (ThorstenBoettler) The schedule of the pump can be edited as a table in the settings or written as JSON in `schedule.slots`
 - (ThorstenBoettler) Flow starts at 30 % and frequency at 5 %, the limits of the pump; lower values are raised
 - (ThorstenBoettler) States no longer jump back for a moment when the pump reports the old value once more after a write
 
