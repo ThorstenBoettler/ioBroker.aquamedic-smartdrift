@@ -39,13 +39,14 @@ compared with what the pump and its controller did.
 | Power, wave form, feed pause of the pump | work |
 | Flow, frequency, change between constant flow and classic wave | work, the pump confirms a write in less than 0.5 s |
 | Write the schedule, read it back | identical, also while the schedule runs |
+| Schedule table of the settings: load, change, write | works, the pump stored the changed schedule |
 | Run the schedule: sine, random with cross-flow, feed, off, constant | every change on time to the minute, the pump did what the entry says |
 | Clock of the pump | right to the second, local time |
 | Feed program, ended early | constant 30 %, then back to the values from before |
 | Rinse program, ended by itself | constant 75 % for 15 min, then back to the values from before |
 
-Not tested on a real pump, only with the simulator: linkage (needs a second pump), fault messages, the schedule table
-of the settings, a program that starts while the schedule runs, and sine and random wave outside the schedule.
+Not tested on a real pump, only with the simulator: linkage (needs a second pump), fault messages, a program that
+starts while the schedule runs, and sine and random wave outside the schedule.
 
 ## How it works
 
