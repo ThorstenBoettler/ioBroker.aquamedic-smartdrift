@@ -4,7 +4,7 @@
   "description": "Local control of an Aqua Medic SmartDrift pump over the LAN, without cloud or app account",
   "author": {
     "name": "ThorstenBoettler",
-    "email": "57589233+ThorstenBoettler@users.noreply.github.com"
+    "email": "thorsten.boettler@freenet.de"
   },
   "contributors": [],
   "homepage": "https://github.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift",
@@ -48,29 +48,25 @@
     "lib/",
     "www/",
     "io-package.json",
-    "bin/",
     "!lib/**/*.test.js",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
     "main.js"
   ],
   "scripts": {
-    "test:js": "mocha --config test/mocharc.custom.json \"{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}\"",
+    "test:unit": "mocha --config test/mocharc.custom.json \"{!(node_modules|test)/**/*.test.js,*.test.js,test/**/test!(PackageFiles|Startup).js}\"",
     "test:package": "mocha test/package --exit",
     "test:integration": "mocha test/integration --exit",
-    "test": "npm run test:js && npm run test:package",
+    "test": "npm run test:unit && npm run test:package",
     "check": "tsc --noEmit -p tsconfig.check.json",
     "lint": "eslint -c eslint.config.mjs .",
     "translate": "translate-adapter",
     "release": "release-script",
-    "simulator": "node bin/simulator.js",
-    "probe": "node bin/probe.js"
+    "simulator": "node tools/simulator-cli.js",
+    "probe": "node tools/probe.js"
   },
   "bugs": {
     "url": "https://github.com/ThorstenBoettler/ioBroker.aquamedic-smartdrift/issues"
   },
-  "readmeFilename": "README.md",
-  "bin": {
-    "smartdrift-simulator": "bin/simulator.js"
-  }
+  "readmeFilename": "README.md"
 }

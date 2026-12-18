@@ -28,19 +28,6 @@
         "pl": "Moduł protokołu przeniesiony z aquamedic-local, klient połączenia z kolejką ponownego połączenia i zapisu, symulator pompy\nAdapter z kontrolą, harmonogramem, stanami usterek i programu, wykrywaniem i pobieraniem hasła w ustawieniach\nProgramy karmienia i płukania, które przywracają poprzednie wartości, również po ponownym uruchomieniu\nHarmonogram pompy można edytować jako tabelę w ustawieniach lub zapisać jako JSON w `schedule.slots`\nPrzepływ zaczyna się od 30%, a częstotliwość przy 5%, granice pompy; niższe wartości są podnoszone\nStany nie odskakują już na chwilę, gdy pompa ponownie zgłosi starą wartość po zapisaniu\nUstawienia są tłumaczone na wszystkie języki ioBroker",
         "uk": "Модуль протоколу портований з aquamedic-local, клієнт підключення з чергою повторного підключення та запису, симулятор насоса\nАдаптер з контролем, розкладом, станами несправності та програми, виявленням та отриманням пароля в налаштуваннях\nПрограми годування та промивання, які повертають попередні значення, також після перезапуску\nРозклад роботи насоса можна редагувати у вигляді таблиці в налаштуваннях або записати як JSON в `schedule.slots`\nПотік починається від 30% і частота на 5%, межі насоса; нижчі значення підвищуються\nСтани більше не стрибають назад на мить, коли насос знову повідомляє про старе значення після запису\nНалаштування перекладені на всі мови ioBroker",
         "zh-cn": "协议模块从 aquamedic-local 移植，带有重新连接和写入队列的连接客户端，泵模拟器\n在设置中包含控制、计划、故障和程序状态、发现和密码提取功能的适配器\n喂食和冲洗程序会恢复之前的值，重启后也是如此\n水泵的时间表可以在设置中以表格形式编辑，也可以以 JSON 形式写入 `schedule.slots`\n流量从 30% 开始，频率从 5% 开始，这是泵的极限；较低的值会提高\n当水泵在写入后再次报告旧值时，状态不再短暂跳回\n这些设置已翻译成 ioBroker 的所有语言"
-      },
-      "0.0.1": {
-        "en": "initial release",
-        "de": "Erstveröffentlichung",
-        "ru": "Начальная версия",
-        "pt": "lançamento inicial",
-        "nl": "Eerste uitgave",
-        "fr": "Première version",
-        "it": "Versione iniziale",
-        "es": "Versión inicial",
-        "pl": "Pierwsze wydanie",
-        "uk": "Початкова версія",
-        "zh-cn": "首次出版"
       }
     },
     "titleLang": {
@@ -59,18 +46,18 @@
     "desc": {
       "en": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
       "de": "Lokale Steuerung von Aqua Medic SmartDrift Pumpen im Heimnetz, ohne Cloud",
-      "ru": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-      "pt": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-      "nl": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-      "fr": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-      "it": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-      "es": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-      "pl": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-      "uk": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud",
-      "zh-cn": "Local control of Aqua Medic SmartDrift pumps over the LAN, without cloud"
+      "ru": "Локальное управление насосами Aqua Medic SmartDrift по локальной сети, без облака",
+      "pt": "Controle local de bombas Aqua Medic SmartDrift pela rede local, sem nuvem",
+      "nl": "Lokale bediening van Aqua Medic SmartDrift-pompen via het lokale netwerk, zonder cloud",
+      "fr": "Commande locale des pompes Aqua Medic SmartDrift via le réseau local, sans cloud",
+      "it": "Controllo locale delle pompe Aqua Medic SmartDrift tramite la rete locale, senza cloud",
+      "es": "Control local de las bombas Aqua Medic SmartDrift a través de la red local, sin nube",
+      "pl": "Lokalne sterowanie pompami Aqua Medic SmartDrift przez sieć lokalną, bez chmury",
+      "uk": "Локальне керування насосами Aqua Medic SmartDrift через локальну мережу, без хмари",
+      "zh-cn": "通过局域网本地控制 Aqua Medic SmartDrift 水泵，无需云端"
     },
     "authors": [
-      "ThorstenBoettler <57589233+ThorstenBoettler@users.noreply.github.com>"
+      "ThorstenBoettler <thorsten.boettler@freenet.de>"
     ],
     "keywords": [
       "aqua medic",

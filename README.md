@@ -19,6 +19,9 @@ included in this repository.
 
 ## Supported devices
 
+Pumps of the manufacturer [Aqua Medic](https://www.aqua-medic.de), product page of the
+[SmartDrift x.1 series](https://www.aqua-medic.de/de/Produkte/SmartDrift-x1-series~p3988).
+
 | Device | Status |
 |---|---|
 | SmartDrift x.1 | target device; tested on a SmartDrift 7.1 (Wi-Fi module firmware 04020B25) |
@@ -51,6 +54,12 @@ compared with what the pump and its controller did.
 
 Not tested on a real pump, only with the simulator: linkage (needs a second pump), the other fault messages, and a
 program that ends while the adapter is stopped.
+
+## Requirements
+
+- Node.js 22 or newer
+- js-controller 6.0.11 or newer, admin 7.6.20 or newer
+- The pump in a 2.4 GHz Wi-Fi that ioBroker can reach (TCP 12416)
 
 ## How it works
 
@@ -190,38 +199,7 @@ Found on a SmartDrift 7.1:
 
 ## Development
 
-```sh
-npm install
-npm run check && npm run lint && npm test && npm run test:integration
-```
-
-| File | Content |
-|---|---|
-| `lib/protocol.js` | framing, requests and replies, status decoding, write encoding |
-| `lib/client.js` | `PumpClient` (connection, ping watchdog, reconnect, write queue), `probe()`, `discover()` |
-| `lib/programs.js` | feed and rinse programs with stored values |
-| `lib/objects.js` | objects and state values |
-| `lib/simulator.js` | `PumpSimulator`: a fake pump with the known behaviour of the real one |
-
-### Pump simulator
-
-```sh
-npm run simulator -- --port 12416 --udp-port 12414 --minute-ms 1000
-```
-
-Passcode `SIMULATOR1`. Commands on stdin: `status`, `set Flow 50`, `fault dryRun on`, `binding off`,
-`drop`, `freeze`, `thaw`, `writes`, `help`, `quit`. Point an instance at the computer running the simulator
-to try the adapter without a pump.
-
-### Read-only check of a real pump
-
-```sh
-npm run probe                                # search the network
-npm run probe -- 192.168.1.50                # log in, show module info and status
-npm run probe -- 192.168.1.50 <passcode> --watch   # stay connected, show every change
-```
-
-It writes nothing to the pump.
+Tests, the pump simulator and the read-only check of a real pump are described in [DEVELOPMENT.md](DEVELOPMENT.md).
 
 ## Use at your own risk
 
@@ -235,6 +213,12 @@ do not let scripts switch the pump off without a limit you have checked.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (ThorstenBoettler) All timers of the adapter run through ioBroker, so none is left when the instance stops
+- (ThorstenBoettler) The pump simulator and the read-only check of a pump are no longer part of the npm package; they stay in the repository
+- (ThorstenBoettler) The description of the adapter is translated into all languages of ioBroker
+
 ### 1.1.0 (2026-12-18)
 
 - (ThorstenBoettler) The schedule table warns about gaps, because the pump stands still at times without an entry
@@ -254,10 +238,10 @@ do not let scripts switch the pump off without a limit you have checked.
 
 MIT License
 
-Copyright (c) 2026 ThorstenBoettler
+Copyright (c) 2026 ThorstenBoettler <thorsten.boettler@freenet.de>
 
-Parts are ported from [aquamedic-local](https://github.com/patrickk88/aquamedic-local)
-(MIT License, Copyright (c) 2026 patrickk88); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Parts are ported from [aquamedic-local](https://github.com/patrickk88/aquamedic-local) by patrickk88, also under
+the MIT License. Its copyright notice and license text are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

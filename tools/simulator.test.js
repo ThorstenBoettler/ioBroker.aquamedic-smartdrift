@@ -2,9 +2,10 @@
 
 const assert = require('node:assert/strict');
 const net = require('node:net');
-const pr = require('./protocol');
+const pr = require('../lib/protocol');
 const { PumpSimulator, INITIAL_STATUS } = require('./simulator');
-const { PumpClient } = require('./client');
+const { PumpClient } = require('../lib/client');
+const { NODE_TIMERS } = require('./node-timers');
 
 /** A bare TCP connection to the simulator that collects every packet. */
 async function rawConnection(/** @type {number} */ port) {
@@ -115,7 +116,13 @@ describe('simulator', function () {
         let client;
 
         beforeEach(async () => {
-            client = new PumpClient({ host: '127.0.0.1', port, writeSettle: 100, reconnectMin: 50 });
+            client = new PumpClient({
+                host: '127.0.0.1',
+                port,
+                writeSettle: 100,
+                reconnectMin: 50,
+                timers: NODE_TIMERS,
+            });
             const first = new Promise(resolve => client.once('status', resolve));
             client.start();
             await first;

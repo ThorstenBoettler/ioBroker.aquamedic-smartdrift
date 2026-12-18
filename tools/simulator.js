@@ -15,7 +15,7 @@
 const net = require('node:net');
 const dgram = require('node:dgram');
 const { EventEmitter } = require('node:events');
-const pr = require('./protocol');
+const pr = require('../lib/protocol');
 
 /** Initial state: the captured EcoDrift status of the protocol tests (on, random, flow 61, frequency 100). */
 const INITIAL_STATUS = Buffer.from(`02413d640a645f00${'0000000001645f00'}${'ee'.repeat(8 * 47)}00`, 'hex');
@@ -56,7 +56,7 @@ const DEFAULTS = Object.freeze({
     staleMs: null,
 });
 
-/** @typedef {import('./client').Logger} Logger */
+/** @typedef {import('../lib/client').Logger} Logger */
 
 /** @type {Logger} */
 const NO_LOG = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} };

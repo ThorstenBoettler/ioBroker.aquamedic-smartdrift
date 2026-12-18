@@ -4,14 +4,15 @@
 /*
  * Read-only check of a real pump, for the first test on hardware. Writes nothing.
  *
- *   node bin/probe.js                      search the network (UDP broadcast)
- *   node bin/probe.js <ip> [passcode]      log in, show module info and the decoded status
- *   node bin/probe.js <ip> [passcode] --watch   stay connected and show every status the pump reports
+ *   node tools/probe.js                      search the network (UDP broadcast)
+ *   node tools/probe.js <ip> [passcode]      log in, show module info and the decoded status
+ *   node tools/probe.js <ip> [passcode] --watch   stay connected and show every status the pump reports
  *   --port <n>                              other TCP port (simulator)
  */
 
 const { probe, discover, PumpClient } = require('../lib/client');
 const pr = require('../lib/protocol');
+const { NODE_TIMERS } = require('./node-timers');
 
 /** @param {import('../lib/protocol').PumpStatus} s */
 function show(s) {
@@ -34,7 +35,7 @@ async function main() {
     const [host, passcode] = args;
     if (!host) {
         console.log('Searching for pumps (3 s) ...');
-        const found = await discover({ timeout: 3000 });
+        const found = await discover({ timeout: 3000, timers: NODE_TIMERS });
         if (!found.length) {
             console.log('No pump answered. Other subnet or broadcast blocked? Then give the IP address.');
         }
@@ -44,7 +45,7 @@ async function main() {
         }
         return;
     }
-    const res = await probe(host, { passcode, port, timeout: 8000 });
+    const res = await probe(host, { passcode, port, timeout: 8000, timers: NODE_TIMERS });
     console.log(`Connected to ${host}`);
     console.log(
         `  passcode: ${res.offered ? 'handed out by the pump' : 'the given one was accepted'} (${res.passcode})`,
@@ -70,7 +71,7 @@ async function main() {
         warn: (/** @type {string} */ m) => console.log(`WARN ${m}`),
         error: (/** @type {string} */ m) => console.log(`ERROR ${m}`),
     };
-    const client = new PumpClient({ host, port, passcode: res.passcode, log });
+    const client = new PumpClient({ host, port, passcode: res.passcode, log, timers: NODE_TIMERS });
     client.on('status', (s, raw) => {
         console.log(`${new Date().toLocaleTimeString()} status (${raw.length} bytes)`);
         show(s);
