@@ -208,6 +208,7 @@ do not let scripts switch the pump off without a limit you have checked.
 - (ThorstenBoettler) The schedule of the pump can be edited as a table in the settings or written as JSON in `schedule.slots`
 - (ThorstenBoettler) Flow starts at 30 % and frequency at 5 %, the limits of the pump; lower values are raised
 - (ThorstenBoettler) States no longer jump back for a moment when the pump reports the old value once more after a write
+- (ThorstenBoettler) The settings are translated into all languages of ioBroker
 
 ## License
 
