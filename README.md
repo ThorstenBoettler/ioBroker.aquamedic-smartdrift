@@ -56,6 +56,18 @@ One instance per pump.
 Every device in the same network can control the pump. A separate IoT Wi-Fi that ioBroker can reach is a
 good idea.
 
+### The adapter does not connect
+
+When the log says `no connection within 8000 ms` or the connection is lost again and again although the router
+shows the pump with a good signal, ping the pump. If many pings get no answer, the fault is in the Wi-Fi between
+access point and pump, not in the adapter:
+
+- The Wi-Fi module only knows 2.4 GHz. Put the pump into a Wi-Fi with 2.4 GHz.
+- UniFi: switch on *Enhanced IoT Connectivity* for this Wi-Fi. At one SmartDrift 7.1 the pump reconnected right
+  away and the connection then stayed up overnight; before, most pings were lost at times.
+- ioBroker must be allowed to reach the pump when the two are in different networks (TCP 12416). Finding pumps
+  works only within one network, so type the IP address.
+
 ## States
 
 | State | Type | Meaning |
