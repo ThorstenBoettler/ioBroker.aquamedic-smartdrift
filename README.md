@@ -213,6 +213,10 @@ do not let scripts switch the pump off without a limit you have checked.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+
+- (ThorstenBoettler) Names and descriptions of all objects are translated into all languages of ioBroker; objects of earlier versions get the missing languages, names changed by the user stay
+
 ### 1.1.1 (2026-12-18)
 
 - (ThorstenBoettler) All timers of the adapter run through ioBroker, so none is left when the instance stops

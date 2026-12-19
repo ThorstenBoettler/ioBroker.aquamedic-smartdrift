@@ -19,6 +19,7 @@ Read this file completely before you change anything. ioBroker changes faster th
 | `lib/client.js` | `PumpClient`: connection, ping watchdog, reconnect, write queue; `probe()`, `discover()` |
 | `lib/programs.js` | Feed and rinse programs, values from before stored in `programs.saved` |
 | `lib/objects.js` | Object definitions and state values from a pump status |
+| `lib/i18n.js`, `lib/i18n/<lang>.json` | Names and descriptions of the objects in all 11 languages, keyed by the English text |
 | `lib/schedule-table.js` | Schedule as table rows of the settings, answers of `loadSchedule` and `writeSchedule` |
 | `lib/help.js` | Answer of the `help` message |
 | `tools/simulator.js`, `tools/simulator-cli.js` | Pump simulator for unit, integration and manual tests (no real pump needed) |
@@ -93,6 +94,7 @@ If the user asks for support of a device or a service, check first whether an io
 - Every state needs `common.name`, `common.type`, `common.role`, `common.read` and `common.write`, plus `unit`, `min`, `max` and `states` where they apply.
 - Use the most specific [state role](https://github.com/ioBroker/ioBroker.docs/blob/master/docs/en/dev/stateroles.md), never the generic `state` when a specific role exists. `value.*`, `indicator.*` and `sensor.*` are read-only (`write: false`); `level.*` and `switch.*` are writable; `button` is write-only (`read: false`).
 - `ack`: values that come from the device or service are written with `ack: true`. A state change with `ack: false` is a command from the user or a script: in `onStateChange()` react only to `ack: false`, send the command, then write the confirmed value with `ack: true`.
+- Names and descriptions of objects (`lib/objects.js` and `instanceObjects` in `io-package.json`) are i18n objects in all 11 languages. Add a new text in English to `lib/i18n/en.json` and its translations to the other files in `lib/i18n/`; the unit tests fail when a language or a text is missing. Objects of earlier versions get missing languages at start, texts the user changed stay.
 - Write a state only when its value changed, e.g. with `setStateChangedAsync()`.
 - `info.connection` shows whether the adapter is connected to the device or service. Set it to `true` or `false` on every change of the connection and to `false` in `onUnload()`.
 - Delete the adapter's own objects that no longer exist on the device or service (`delObjectAsync(id, { recursive: true })`).
