@@ -235,6 +235,8 @@ do not let scripts switch the pump off without a limit you have checked.
 - (ThorstenBoettler) States no longer jump back for a moment when the pump reports the old value once more after a write
 - (ThorstenBoettler) The settings are translated into all languages of ioBroker
 
+Older changes are in [CHANGELOG_OLD.md](CHANGELOG_OLD.md).
+
 ## License
 
 MIT License
