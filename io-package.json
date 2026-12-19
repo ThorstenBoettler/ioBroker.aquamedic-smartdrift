@@ -137,7 +137,16 @@
       "common": {
         "name": {
           "en": "Information",
-          "de": "Informationen"
+          "de": "Informationen",
+          "ru": "Информация",
+          "pt": "Informação",
+          "nl": "Informatie",
+          "fr": "Informations",
+          "it": "Informazioni",
+          "es": "Información",
+          "pl": "Informacje",
+          "uk": "Інформація",
+          "zh-cn": "信息"
         }
       },
       "native": {}
@@ -149,7 +158,16 @@
         "role": "indicator.connected",
         "name": {
           "en": "Connected to the pump",
-          "de": "Mit der Pumpe verbunden"
+          "de": "Mit der Pumpe verbunden",
+          "ru": "Подключено к насосу",
+          "pt": "Ligado à bomba",
+          "nl": "Verbonden met de pomp",
+          "fr": "Connecté à la pompe",
+          "it": "Connesso alla pompa",
+          "es": "Conectado a la bomba",
+          "pl": "Połączono z pompą",
+          "uk": "Підключено до насоса",
+          "zh-cn": "已连接到水泵"
         },
         "type": "boolean",
         "read": true,

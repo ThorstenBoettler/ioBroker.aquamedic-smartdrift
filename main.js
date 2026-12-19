@@ -10,7 +10,8 @@ const utils = require('@iobroker/adapter-core');
 const pr = require('./lib/protocol');
 const { PumpClient, probe, discover } = require('./lib/client');
 const { ProgramRunner, PROGRAM_NAMES } = require('./lib/programs');
-const { OBJECTS, CONTROL_KEYS, statesFromStatus } = require('./lib/objects');
+const ioPackage = require('./io-package.json');
+const { OBJECTS, CONTROL_KEYS, statesFromStatus, missingTranslations } = require('./lib/objects');
 const { COMMANDS, HELP } = require('./lib/help');
 const { tableValues, scheduleFromRows, errorAnswer } = require('./lib/schedule-table');
 
@@ -148,6 +149,15 @@ class AquamedicSmartdrift extends utils.Adapter {
                 await this.extendObjectAsync(_id, {
                     common: min === undefined ? { write, desc } : { min, write, desc },
                 });
+            }
+        }
+        // names and descriptions in the languages that objects of an earlier version lack
+        const stored = await this.getAdapterObjectsAsync();
+        for (const { _id, common } of [...ioPackage.instanceObjects, ...OBJECTS]) {
+            const obj = stored[`${this.namespace}.${_id}`];
+            const update = obj && missingTranslations(common, obj.common);
+            if (update) {
+                await this.extendObjectAsync(_id, { common: update });
             }
         }
     }

@@ -62,6 +62,31 @@ tests.integration(path.join(__dirname, '..'), {
                     common: { name: 'Time slots', type: 'string', role: 'json', read: true, write: false },
                     native: {},
                 });
+                // names in two languages, as created by version 1.1.1 and earlier, one changed by the user
+                await harness.objects.setObjectAsync(`${NS}.control.power`, {
+                    type: 'state',
+                    common: {
+                        name: { en: 'Pump on', de: 'Pumpe an' },
+                        type: 'boolean',
+                        role: 'switch.pump',
+                        read: true,
+                        write: true,
+                    },
+                    native: {},
+                });
+                await harness.objects.setObjectAsync(`${NS}.control.waveForm`, {
+                    type: 'state',
+                    common: {
+                        name: { en: 'Wave form', de: 'Meine Wellenform' },
+                        type: 'number',
+                        role: 'level',
+                        read: true,
+                        write: true,
+                        min: 0,
+                        max: 1,
+                    },
+                    native: {},
+                });
                 await harness.startAdapterAndWait(true);
             });
 
@@ -89,6 +114,15 @@ tests.integration(path.join(__dirname, '..'), {
                 const slots = await harness.objects.getObjectAsync(`${NS}.schedule.slots`);
                 if (slots.common.write !== true || slots.common.name !== 'Time slots') {
                     throw new Error(`schedule.slots: ${JSON.stringify(slots.common)}`);
+                }
+                const power = await harness.objects.getObjectAsync(`${NS}.control.power`);
+                if (Object.keys(power.common.name).length !== 11 || power.common.name.fr !== 'Pompe en marche') {
+                    throw new Error(`control.power: ${JSON.stringify(power.common.name)}`);
+                }
+                const waveForm = await harness.objects.getObjectAsync(`${NS}.control.waveForm`);
+                const name = waveForm.common.name;
+                if (Object.keys(name).length !== 11 || name.de !== 'Meine Wellenform' || name.pl !== 'Kształt fali') {
+                    throw new Error(`control.waveForm: ${JSON.stringify(name)}`);
                 }
             });
 
