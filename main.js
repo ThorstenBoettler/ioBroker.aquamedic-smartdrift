@@ -13,18 +13,8 @@ const { ProgramRunner, PROGRAM_NAMES } = require('./lib/programs');
 const ioPackage = require('./io-package.json');
 const { OBJECTS, CONTROL_KEYS, statesFromStatus, missingTranslations } = require('./lib/objects');
 const { COMMANDS, HELP } = require('./lib/help');
+const { pumpPort, programSettings } = require('./lib/settings');
 const { tableValues, scheduleFromRows, errorAnswer } = require('./lib/schedule-table');
-
-/**
- * @param {unknown} value config value
- * @param {number} def default
- * @param {number} min lowest allowed
- * @param {number} max highest allowed
- */
-function bounded(value, def, min, max) {
-    const n = Math.round(Number(value));
-    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
-}
 
 class AquamedicSmartdrift extends utils.Adapter {
     /**
@@ -70,7 +60,7 @@ class AquamedicSmartdrift extends utils.Adapter {
             );
             return;
         }
-        const port = bounded(this.config.port, pr.TCP_PORT, 1, 65535);
+        const port = pumpPort(this.config.port);
 
         const client = new PumpClient({
             host,
@@ -92,16 +82,7 @@ class AquamedicSmartdrift extends utils.Adapter {
         const programs = new ProgramRunner({
             client,
             log: this.log,
-            settings: {
-                feed: {
-                    flow: bounded(this.config.feedFlow, 30, 0, 100),
-                    minutes: bounded(this.config.feedMinutes, 10, 1, 240),
-                },
-                rinse: {
-                    flow: bounded(this.config.rinseFlow, 75, 0, 100),
-                    minutes: bounded(this.config.rinseMinutes, 15, 1, 240),
-                },
-            },
+            settings: programSettings(this.config),
             store: {
                 load: async () => {
                     const st = await this.getStateAsync('programs.saved');
@@ -292,14 +273,17 @@ class AquamedicSmartdrift extends utils.Adapter {
         if (!programs) {
             throw new Error('no pump configured');
         }
+        let replaced = false; // by a later command, which confirms the state itself
         try {
             if (on) {
-                await programs.start(name);
-            } else if (programs.active && programs.active.program === name) {
-                await programs.stop();
+                replaced = !(await programs.start(name));
+            } else {
+                await programs.stop(name);
             }
         } finally {
-            await this.setState(`programs.${name}`, !!programs.active && programs.active.program === name, true);
+            if (!replaced) {
+                await this.setState(`programs.${name}`, !!programs.active && programs.active.program === name, true);
+            }
         }
     }
 
@@ -375,7 +359,7 @@ class AquamedicSmartdrift extends utils.Adapter {
                     }
                     try {
                         const res = await probe(host, {
-                            port: bounded(msg.port, pr.TCP_PORT, 1, 65535),
+                            port: pumpPort(msg.port),
                             passcode: typeof msg.passcode === 'string' ? msg.passcode : '',
                             timeout: 8000,
                             timers: this.pumpTimers,

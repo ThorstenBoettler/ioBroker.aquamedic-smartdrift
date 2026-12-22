@@ -13,9 +13,8 @@ network, without cloud, app account or 0-10 V cable. The Aqua Medic app keeps wo
 > "SmartDrift" and "EcoDrift" are product names of the manufacturer and are used only to say which devices
 > this adapter talks to.
 
-**Status: tested on a real SmartDrift 7.1.** Control, schedule, feed and rinse program work on the pump, see
-[Tests on a real pump](#tests-on-a-real-pump) for the details and for what is tested only with the pump simulator
-included in this repository.
+**Status: tested on a real SmartDrift 7.1.** Control, schedule, feed and rinse program work on the pump, see the
+[test report](DEVELOPMENT.md#tests-on-a-real-pump).
 
 ## Supported devices
 
@@ -30,30 +29,8 @@ Pumps of the manufacturer [Aqua Medic](https://www.aqua-medic.de), product page 
 SmartDrift x.1 and EcoDrift x.3 share the Gizwits product key `63632f4902094055ab3fd994c0d612fa`. For
 other product keys the adapter reads the pump but never writes.
 
-### Tests on a real pump
-
-Done on 2026-12-17 and 2026-12-18 on a SmartDrift 7.1 in a running aquarium. The values the pump reported were
-compared with what the pump and its controller did.
-
-| Tested | Result |
-|---|---|
-| Passcode, login, module info, status | works, the values match the pump |
-| Connection | stayed up overnight, after the Wi-Fi was set up as described [below](#the-adapter-does-not-connect) |
-| Power, wave form, feed pause of the pump | work |
-| Flow, frequency, constant flow, classic, sine and random wave | work, the pump confirms a write in less than 0.5 s |
-| Write the schedule, read it back | identical, also while the schedule runs |
-| Schedule table of the settings: load, change, write | works, the pump stored the changed schedule |
-| Run the schedule: sine, random with cross-flow, feed, off, constant | every change on time to the minute, the pump did what the entry says |
-| Clock of the pump | right to the second, local time |
-| Feed program, ended early | constant 30 %, then back to the values from before |
-| Rinse program, ended by itself | constant 75 % for 15 min, then back to the values from before |
-| Feed program while the schedule runs | switches the schedule off and on again afterwards |
-| Restart of the adapter during the feed program | the program goes on and brings back the schedule |
-| Pump without power for a short time | the adapter reconnects by itself; schedule and clock of the pump are still right |
-| Fault messages | undervoltage, reported while the pump lost its power |
-
-Not tested on a real pump, only with the simulator: linkage (needs a second pump), the other fault messages, and a
-program that ends while the adapter is stopped.
+Not tested on a real pump, only with a simulator: linkage (needs a second pump), the fault messages except
+undervoltage, and a program that ends while the adapter is stopped.
 
 ## Requirements
 
@@ -63,14 +40,11 @@ program that ends while the adapter is stopped.
 
 ## How it works
 
-The Wi-Fi module of the pump runs Gizwits firmware and speaks a small LAN protocol, the same one the app
-uses at home: UDP 12414 to find pumps, TCP 12416 to control them. The adapter keeps one connection open,
-pings every 4 s and reconnects after 20 s without answer (waiting 5 to 60 s between attempts). The pump
-reports every change by itself, so there is no polling.
+The adapter talks to the pump directly in the local network, the same way the app does at home. It keeps one
+connection open and reconnects by itself. The pump reports every change on its own, so there is no polling.
 
-Writes are sent one at a time; each waits for the status the pump reports afterwards. When the
-connection drops, pending writes are discarded, not sent later. If the pump sends a status block of
-another length than expected, nothing is written and the raw data goes to the log.
+A value is confirmed (`ack`) when the pump has reported it. When the connection drops, values that were not sent yet
+are discarded, not sent later.
 
 ## Configuration
 
@@ -83,7 +57,7 @@ One instance per pump.
   within a few minutes. Once stored, the passcode stays valid. If the pump hands out a new passcode later,
   the adapter stores it (the instance restarts once).
 - **Programs**: flow and duration of the feed program (default 30 % for 10 min) and the rinse program
-  (default 75 % for 15 min).
+  (default 75 % for 15 min). The lowest flow is 30 %, the pump cannot run slower.
 - **TCP port** (expert mode): 12416; change only for tests with the simulator.
 
 Every device in the same network can control the pump. A separate IoT Wi-Fi that ioBroker can reach is a
@@ -176,6 +150,10 @@ The values from before are stored in `programs.saved` before anything is changed
 after a restart of the adapter or a lost connection. Starting the other program while one runs keeps the
 values from before the first one. Changes made by hand during a program are overwritten when it ends.
 
+Programs can be stopped or replaced at any time, also while one is still starting. When a start fails, for example
+because the connection is lost, the program is off again at once and the values from before come back as soon as
+the pump is connected.
+
 ## Known behaviour of the pump
 
 Found on EcoDrift pumps by aquamedic-local:
@@ -216,6 +194,10 @@ do not let scripts switch the pump off without a limit you have checked.
 ### **WORK IN PROGRESS**
 
 - (ThorstenBoettler) Names and descriptions of all objects are translated into all languages of ioBroker; objects of earlier versions get the missing languages, names changed by the user stay
+- (ThorstenBoettler) A program that is stopped or replaced while it is still starting no longer leaves the pump in the program with its schedule off
+- (ThorstenBoettler) A program whose start fails is no longer shown as active, the values from before come back at once or when the pump is connected again
+- (ThorstenBoettler) The flow of the programs can be set from 30 %, the minimum of the pump; an empty program setting or port means the default, not the lowest value
+- (ThorstenBoettler) The report of the tests on a real pump and the details of the protocol moved from the README to DEVELOPMENT.md
 
 ### 1.1.1 (2026-12-18)
 
