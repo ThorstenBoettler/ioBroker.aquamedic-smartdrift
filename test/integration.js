@@ -178,6 +178,29 @@ tests.integration(path.join(__dirname, '..'), {
                 await waitForState(harness, 'programs.saved', s => s.val === '');
             });
 
+            it('brings back the values when a program is stopped while it is starting', async function () {
+                this.timeout(30000);
+                // the pump confirms the first change late, the command to stop arrives before
+                const firstWrite = new Promise(resolve => {
+                    sim.once('write', () => {
+                        sim.freeze(true);
+                        resolve(undefined);
+                    });
+                });
+                await harness.states.setStateAsync(`${NS}.programs.feed`, { val: true, ack: false });
+                await firstWrite;
+                await harness.states.setStateAsync(`${NS}.programs.feed`, { val: false, ack: false });
+                await new Promise(r => setTimeout(r, 300));
+                sim.freeze(false);
+                sim.set({}); // reports the status
+                await waitForState(harness, 'programs.feed', s => s.val === false && s.ack === true);
+                await waitForState(harness, 'programs.active', s => s.val === '');
+                await waitForState(harness, 'programs.saved', s => s.val === '');
+                if (sim.status.mode !== 1 || sim.status.flow !== 50) {
+                    throw new Error(`simulator has mode ${sim.status.mode}, flow ${sim.status.flow}`);
+                }
+            });
+
             it('answers help and probe', async function () {
                 this.timeout(30000);
                 await harness.enableSendTo();

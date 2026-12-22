@@ -18,6 +18,7 @@ Read this file completely before you change anything. ioBroker changes faster th
 | `lib/protocol.js` | Gizwits LAN protocol of the pump (ported from aquamedic-local, keep its MIT notice in `THIRD_PARTY_NOTICES.md`) |
 | `lib/client.js` | `PumpClient`: connection, ping watchdog, reconnect, write queue; `probe()`, `discover()` |
 | `lib/programs.js` | Feed and rinse programs, values from before stored in `programs.saved` |
+| `lib/settings.js` | Limits and defaults of the numbers in the settings (`programSettings()`, `pumpPort()`) |
 | `lib/objects.js` | Object definitions and state values from a pump status |
 | `lib/i18n.js`, `lib/i18n/<lang>.json` | Names and descriptions of the objects in all 11 languages, keyed by the English text |
 | `lib/schedule-table.js` | Schedule as table rows of the settings, answers of `loadSchedule` and `writeSchedule` |
@@ -25,7 +26,7 @@ Read this file completely before you change anything. ioBroker changes faster th
 | `tools/simulator.js`, `tools/simulator-cli.js` | Pump simulator for unit, integration and manual tests (no real pump needed) |
 | `tools/probe.js` | Read-only check of a real pump (`npm run probe -- <ip> [passcode] [--watch]`), writes nothing |
 | `tools/node-timers.js` | Timers of Node.js for the tools and tests; `lib/` never uses global timers, the adapter passes `this.setTimeout()` and the others |
-| `DEVELOPMENT.md` | Development notes (tests, simulator, probe), kept out of `README.md` |
+| `DEVELOPMENT.md` | Development notes (protocol, simulator, probe, tests on a real pump), kept out of `README.md` |
 | `admin/jsonConfig.json` | Settings UI (jsonConfig), texts in `admin/i18n/<lang>.json` |
 | `admin/scheduleTable.jsonConfig.json` | Schedule table, included twice by `jsonConfig.json` (the reason is in `lib/schedule-table.js`) |
 | `test/` | Package tests and integration tests |

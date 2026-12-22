@@ -251,7 +251,7 @@ class PumpSimulator extends EventEmitter {
      * @param {Buffer} packet
      */
     _send(socket, packet) {
-        if (!socket.destroyed) {
+        if (!this.frozen && !socket.destroyed) {
             socket.write(packet);
         }
     }
@@ -399,9 +399,7 @@ class PumpSimulator extends EventEmitter {
             Buffer.concat([Buffer.alloc(4), lv(did), Buffer.from([pr.ACTION.REPORT]), block]),
         );
         for (const s of this.loggedIn) {
-            if (!this.frozen) {
-                this._send(s, packet);
-            }
+            this._send(s, packet);
         }
         this.emit('status', this.status);
     }
