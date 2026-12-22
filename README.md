@@ -191,7 +191,7 @@ do not let scripts switch the pump off without a limit you have checked.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.1.2 (2026-12-22)
 
 - (ThorstenBoettler) Names and descriptions of all objects are translated into all languages of ioBroker; objects of earlier versions get the missing languages, names changed by the user stay
 - (ThorstenBoettler) A program that is stopped or replaced while it is still starting no longer leaves the pump in the program with its schedule off
